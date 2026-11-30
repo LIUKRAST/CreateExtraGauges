@@ -227,5 +227,6 @@
   "logic_gauge.gate.nor": "NOR (Activate if all inputs are inactive)",
   "logic_gauge.gate.or": "OR (Activate if any inputs are active)",
   "logic_gauge.gate.xnor": "XNOR (Activate if active inputs are even)",
-  "logic_gauge.gate.xor": "XOR (Activate if active inputs are odd)"
+  "logic_gauge.gate.xor": "XOR (Activate if active inputs are odd)",
+  "panel_connection.extra_gauges.reset": "Reset"
 }

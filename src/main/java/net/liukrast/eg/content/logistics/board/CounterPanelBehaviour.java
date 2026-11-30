@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.liukrast.eg.registry.EGPanelConnections;
 import com.google.common.collect.ImmutableList;
 import com.simibubi.create.content.logistics.factoryBoard.*;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
@@ -35,8 +36,10 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
     @Override
     public void addConnections(PanelConnectionBuilder builder) {
         builder.registerOutput(DeployerPanelConnections.REDSTONE, () -> count >= value);
+        builder.registerOutput(EGPanelConnections.RESET, () -> count >= value);
         builder.registerOutput(DeployerPanelConnections.NUMBERS, () -> (float)count);
         builder.registerInput(DeployerPanelConnections.REDSTONE);
+        builder.registerInput(EGPanelConnections.RESET);
         builder.registerOutput(DeployerPanelConnections.STRING.get(), () -> getDisplayLinkComponent(false).getString());
     }
 
@@ -121,15 +124,24 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
         if(!active)
             return;
         List<Boolean> match = getAllValues(DeployerPanelConnections.REDSTONE.get());
-        if(match == null) return;
-        boolean shouldPower = match.stream().anyMatch(b -> b);
-        if(shouldPower != redstonePowered)
-            return;
-        redstonePowered = !shouldPower;
-        if(shouldPower) {
-            if (count >= value && value != 0) count = 0;
-            else count++;
+        List<Boolean> resets = getAllValues(EGPanelConnections.RESET.get());
+        if(match == null || resets == null) return;
+        boolean reset = resets.stream().anyMatch(b -> b);
+        boolean changed = false;
+        if(reset && count != 0) {
+            count = 0;
+            changed = true;
         }
+        boolean shouldPower = match.stream().anyMatch(b -> b);
+        if(shouldPower == redstonePowered) {
+            redstonePowered = !shouldPower;
+            if(shouldPower && !reset) {
+                if (count >= value && value != 0) count = 0;
+                else count++;
+            }
+            changed = true;
+        }
+        if(!changed) return;
         blockEntity.notifyUpdate();
         notifyOutputs();
     }

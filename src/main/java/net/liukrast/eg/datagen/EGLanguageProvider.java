@@ -65,6 +65,7 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("expression_gauge.info.line_1", "Each connection coming into the gauge");
         add("expression_gauge.info.line_2", "is a unique number you can use for your equations.");
         add("expression_gauge.info.line_3", "Hover a connection with a wrench to see what variable you're looking at");
+        add("panel_connection.extra_gauges.reset", "Reset");
         add("expression_gauge.info.open_index", "Click to open the function index");
         add("expression_gauge.function_index.title", "Function Index");
         add("expression_gauge.function_index.operators", "Operators: + - * / % ^");

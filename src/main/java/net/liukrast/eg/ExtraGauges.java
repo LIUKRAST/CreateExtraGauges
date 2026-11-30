@@ -28,6 +28,7 @@ public class ExtraGauges {
     public ExtraGauges(IEventBus modEventBus, ModContainer modContainer) {
         EGItems.register(modEventBus);
         EGPanels.register(modEventBus);
+        EGPanelConnections.register(modEventBus);
         EGCreativeModeTabs.register(modEventBus);
         EGBlocks.register(modEventBus);
         EGBlockEntityTypes.register(modEventBus);

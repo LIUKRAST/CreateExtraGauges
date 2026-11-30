@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board.comparator;
 
+import net.liukrast.eg.registry.EGPanelConnections;
 import com.simibubi.create.content.logistics.factoryBoard.*;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -40,6 +41,7 @@ public class ComparatorPanelBehaviour extends ScrollOptionPanelBehaviour<Compara
     @Override
     public void addConnections(PanelConnectionBuilder builder) {
         builder.registerOutput(DeployerPanelConnections.REDSTONE, () -> !redstonePowered);
+        builder.registerOutput(EGPanelConnections.RESET, () -> !redstonePowered);
         builder.registerInput(DeployerPanelConnections.NUMBERS);
         builder.registerOutput(DeployerPanelConnections.STRING.get(), () -> getDisplayLinkComponent(false).getString());
     }

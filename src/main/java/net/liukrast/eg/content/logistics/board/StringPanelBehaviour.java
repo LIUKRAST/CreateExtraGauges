@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.liukrast.eg.registry.EGPanelConnections;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
@@ -45,8 +46,20 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
     @Override
     public void addConnections(PanelConnectionBuilder builder) {
         builder.registerBoth(DeployerPanelConnections.STRING.get(), this::currentValue);
-        builder.registerOutput(DeployerPanelConnections.NUMBERS.get(), () -> floatValue);
-        builder.registerOutput(DeployerPanelConnections.REDSTONE.get(), () -> isTruthy(currentValue()));
+        builder.registerBoth(DeployerPanelConnections.NUMBERS.get(), () -> floatValue);
+        builder.registerBoth(DeployerPanelConnections.REDSTONE.get(), () -> isTruthy(currentValue()));
+        builder.registerOutput(EGPanelConnections.RESET.get(), () -> isTruthy(currentValue()));
+    }
+
+    private static String repeat(String input, long times, int maxLength) {
+        if(times <= 0 || input.isEmpty()) return "";
+        long needed = maxLength / input.length() + 1;
+        return input.repeat((int) Math.min(times, needed));
+    }
+
+    @Override
+    public BulbState getBulbState() {
+        return redstonePowered ? BulbState.RED : BulbState.DISABLED;
     }
 
     private String currentValue() {
@@ -136,12 +149,22 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
         if (!active)
             return;
         List<String> result = getAllValues(DeployerPanelConnections.STRING.get());
-        if(result == null) return;
-        String res = String.join(join, result);
-        int maxLength = ExtraGaugesConfig.STRING_MAX_LENGTH.get();
-        if (res.length() > maxLength) res = res.substring(0, maxLength);
-        res = applyFilter(res);
-        if (res.equals(value))
+        List<Float> repeats = getAllValues(DeployerPanelConnections.NUMBERS.get());
+        List<Boolean> disables = getAllValues(DeployerPanelConnections.REDSTONE.get());
+        if(result == null || repeats == null || disables == null) return;
+        boolean disabled = disables.stream().anyMatch(b -> b);
+        String res = "";
+        if(!disabled) {
+            res = String.join(join, result);
+            int maxLength = ExtraGaugesConfig.STRING_MAX_LENGTH.get();
+            if(!repeats.isEmpty())
+                res = repeat(res, Math.round(repeats.stream().mapToDouble(Float::doubleValue).sum()), maxLength);
+            if (res.length() > maxLength) res = res.substring(0, maxLength);
+            res = applyFilter(res);
+        }
+        boolean bulbChanged = disabled != redstonePowered;
+        redstonePowered = disabled;
+        if (res.equals(value) && !bulbChanged)
             return;
         value = res;
         floatValue = parseFlexibleFloat(value);

@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.liukrast.eg.registry.EGPanelConnections;
 import com.simibubi.create.content.logistics.factoryBoard.*;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.liukrast.deployer.lib.logistics.board.PanelType;
@@ -22,6 +23,7 @@ public class LogicPanelBehaviour extends ScrollOptionPanelBehaviour<LogicalMode>
     @Override
     public void addConnections(PanelConnectionBuilder builder) {
         builder.registerBoth(DeployerPanelConnections.REDSTONE, () -> !redstonePowered);
+        builder.registerOutput(EGPanelConnections.RESET, () -> !redstonePowered);
         builder.registerOutput(DeployerPanelConnections.STRING.get(), () -> getDisplayLinkComponent(false).getString());
     }
 
