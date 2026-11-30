@@ -487,6 +487,7 @@ public final class PanelBenchmark {
     private static void buildExtraReset(ServerLevel level) {
         PanelBlockItem counterItem = (PanelBlockItem) EGItems.COUNTER_GAUGE.get();
         probeSource(level, counterItem, new BlockPos(0, Y, 60), Blocks.LEVER, "lever");
+        probeSource(level, counterItem, new BlockPos(0, Y, 64), Blocks.STONE_BUTTON, "button");
     }
 
     private static void probeSource(ServerLevel level, PanelBlockItem counterItem, BlockPos gaugePos, Block sourceBlock, String name) {

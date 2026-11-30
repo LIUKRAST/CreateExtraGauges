@@ -18,6 +18,7 @@ Changes
 - Logic and Comparator Gauges light a green bulb while their output is on, instead of a red one while it is off
 - Counter Gauges light a green bulb when they reach their limit and a red one while they are reset
 - Counter Gauges without a limit no longer keep their redstone output always on
+- Counter Gauges count the first pulse after being connected. Before, a pulse in the first couple of seconds was missed
 
 Other changes
 - Requires Deployer 1.1.0

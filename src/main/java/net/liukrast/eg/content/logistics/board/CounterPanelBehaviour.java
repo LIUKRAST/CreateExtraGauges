@@ -29,6 +29,7 @@ import java.util.function.Function;
 
 public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour implements AdvancedValueSettingsBehaviour {
     private boolean resetActive;
+    private boolean inputPowered;
 
     public CounterPanelBehaviour(PanelType<?> type, FactoryPanelBlockEntity be, FactoryPanelBlock.PanelSlot slot) {
         super(Component.translatable("create.logistics.counter_threshold"), type, be, slot);
@@ -98,6 +99,7 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
         super.easyWrite(nbt, registries, clientPacket);
         nbt.putInt("Count", count);
         nbt.putBoolean("Reset", resetActive);
+        nbt.putBoolean("InputPowered", inputPowered);
     }
 
     @Override
@@ -105,6 +107,7 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
         super.easyRead(nbt, registries, clientPacket);
         count = nbt.getInt("Count");
         resetActive = nbt.getBoolean("Reset");
+        inputPowered = nbt.contains("InputPowered") ? nbt.getBoolean("InputPowered") : !nbt.getBoolean("RedstonePowered");
     }
 
     @Override
@@ -146,8 +149,8 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
             changed = true;
         }
         boolean shouldPower = match.stream().anyMatch(b -> b);
-        if(shouldPower == redstonePowered) {
-            redstonePowered = !shouldPower;
+        if(shouldPower != inputPowered) {
+            inputPowered = shouldPower;
             if(shouldPower && !reset) {
                 if (count >= value && value != 0) count = 0;
                 else count++;
