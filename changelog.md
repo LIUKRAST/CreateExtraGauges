@@ -7,6 +7,7 @@ Features
 - Addons can also register Java functions with `ExpressionFunctions.register`
 - Counter Gauges can be reset: connect a gauge that outputs redstone and switch the connection to the new Reset type. While the reset signal is on, the counter stays at 0 ([#104](https://github.com/LIUKRAST/CreateExtraGauges/issues/104)). Every redstone output can feed Reset, Create's redstone links and the Linked Lever and Button included. Reset connections are drawn in orange, so they are not mistaken for normal redstone connections
 - String Gauges can be disabled with a redstone input: while it is on, the gauge outputs an empty string ([#94](https://github.com/LIUKRAST/CreateExtraGauges/issues/94))
+- String Gauges join their text inputs in an order you choose: drag the inputs in the new Order row of the screen. New inputs go last, so gauges joined in connection order keep working as before ([#109](https://github.com/LIUKRAST/CreateExtraGauges/issues/109)). Hovering an input shows its current text; hovering a connection with a wrench shows its letter
 - String Gauges accept number inputs: the joined text is repeated that many times, like `"ab" * 3` in Python (several numbers are added up and rounded; 0 or less gives an empty string)
 
 Other changes

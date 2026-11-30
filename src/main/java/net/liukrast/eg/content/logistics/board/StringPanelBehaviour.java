@@ -1,5 +1,10 @@
 package net.liukrast.eg.content.logistics.board;
 
+import java.util.Set;
+import java.util.HashSet;
+import java.util.Comparator;
+import java.util.ArrayList;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
@@ -47,6 +52,68 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
         builder.registerBoth(DeployerPanelConnections.STRING.get(), this::currentValue);
         builder.registerBoth(DeployerPanelConnections.NUMBERS.get(), () -> floatValue);
         builder.registerBoth(DeployerPanelConnections.REDSTONE.get(), () -> isTruthy(currentValue()));
+    }
+
+    /**
+     * @return the text inputs sorted by their connection index, which players change by dragging them in the screen,
+     * or {@code null} if a source is not loaded
+     */
+    public List<ConnectionValue<String>> orderedStringInputs() {
+        var inputs = getAllValuesWithSource(DeployerPanelConnections.STRING.get());
+        if(inputs == null) return null;
+        List<ConnectionValue<String>> sorted = new ArrayList<>(inputs);
+        sorted.sort(Comparator.comparingInt(input -> input.connection().amount));
+        return sorted;
+    }
+
+    private List<FactoryPanelConnection> incomingConnections() {
+        List<FactoryPanelConnection> all = new ArrayList<>();
+        all.addAll(targetedBy.values());
+        all.addAll(targetedByLinks.values());
+        all.addAll(getTargetedByExtra().values());
+        return all;
+    }
+
+    private boolean normalizeIndices() {
+        var all = incomingConnections();
+        Set<Integer> seen = new HashSet<>();
+        boolean duplicate = false;
+        for(var connection : all)
+            if(!seen.add(connection.amount)) duplicate = true;
+        if(!duplicate) return false;
+        all.sort(Comparator.comparingInt(connection -> connection.amount));
+        for(int i = 0; i < all.size(); i++) all.get(i).amount = i;
+        return true;
+    }
+
+    @Override
+    public void onConnectionAdded(FactoryPanelConnection connection) {
+        normalizeIndices();
+        int next = 0;
+        for(var current : incomingConnections())
+            if(current != connection) next = Math.max(next, current.amount + 1);
+        connection.amount = next;
+    }
+
+    /**
+     * Applies the order chosen in the screen.
+     *
+     * @param order the positions of the text inputs, as listed by {@link #orderedStringInputs()}, in their new order
+     */
+    public void setOrder(List<Integer> order) {
+        normalizeIndices();
+        var inputs = orderedStringInputs();
+        if(inputs == null || order.size() != inputs.size() || new HashSet<>(order).size() != order.size()) return;
+        for(int position : order) if(position < 0 || position >= inputs.size()) return;
+        List<FactoryPanelConnection> sorted = new ArrayList<>();
+        for(int position : order) sorted.add(inputs.get(position).connection());
+        var others = incomingConnections();
+        others.removeAll(sorted);
+        others.sort(Comparator.comparingInt(connection -> connection.amount));
+        sorted.addAll(others);
+        for(int i = 0; i < sorted.size(); i++) sorted.get(i).amount = i;
+        blockEntity.notifyUpdate();
+        checkForRedstoneInput();
     }
 
     private static String repeat(String input, long times, int maxLength) {
@@ -146,7 +213,9 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
     public void notifiedFromInput() {
         if (!active)
             return;
-        List<String> result = getAllValues(DeployerPanelConnections.STRING.get());
+        if(!getWorld().isClientSide && normalizeIndices()) blockEntity.notifyUpdate();
+        var ordered = orderedStringInputs();
+        List<String> result = ordered == null ? null : ordered.stream().map(ConnectionValue::value).toList();
         List<Float> repeats = getAllValues(DeployerPanelConnections.NUMBERS.get());
         List<Boolean> disables = getAllValues(DeployerPanelConnections.REDSTONE.get());
         if(result == null || repeats == null || disables == null) return;
