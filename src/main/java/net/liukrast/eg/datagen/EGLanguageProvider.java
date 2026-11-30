@@ -228,7 +228,9 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
                 "Hold right-click to set the threshold...",
                 "...when the count reaches the threshold...",
                 "...the gauge will transmit redstone.",
-                "Counter gauges also send the current count to gauges that read numbers"
+                "Counter gauges also send the current count to gauges that read numbers",
+                "In case you want to reset the gauge before reaching the threshold...",
+                "...using a wrench you can change to reset mode"
         );
 
         createPonder(
@@ -251,12 +253,12 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
 
         createPonder(
                 "string_gauge_rewrite", "Using string gauges to rewrite package addresses",
-                "When a string gauge is attached to a packager...",
-                "...it will go in rewrite mode.",
-                "Open the string gauge menu, setup a regex and a replacement...",
+                "String gauges can also be used to change package addresses...",
+                "A package must be already created before in the container",
                 "§cHello!",
-                "§aHi!",
-                "When powered, the gauge will now change the address in outgoing packages"
+                "Open the string gauge menu, setup a regex and a replacement...",
+                "When the packager is powered, the package leaves with the new address",
+                "§9Hello?"
         );
 
         createPonder(

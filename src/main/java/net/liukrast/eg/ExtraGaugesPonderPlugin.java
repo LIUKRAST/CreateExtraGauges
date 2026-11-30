@@ -35,7 +35,8 @@ public class ExtraGaugesPonderPlugin implements PonderPlugin {
         HELPER.forComponents(EGItems.COUNTER_GAUGE.get())
                 .addPonder(new CounterGaugePonder());
         HELPER.forComponents(EGItems.STRING_GAUGE.get())
-                .addPonder(new StringGaugePonder());
+                .addPonder(new StringGaugePonder())
+                .addPonder(new StringGaugeRewritePonder());
         HELPER.forComponents(EGItems.EXPRESSION_GAUGE.get())
                 .addPonder(new ExpressionGaugePonder());
         HELPER.forComponents(EGItems.FILTER_GAUGE.get())

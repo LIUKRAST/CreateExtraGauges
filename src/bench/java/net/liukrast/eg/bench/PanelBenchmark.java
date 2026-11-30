@@ -127,6 +127,7 @@ public final class PanelBenchmark {
             case "rewrite" -> buildAddressRewrite(level);
             case "barrel" -> buildBarrelRewrite(level);
             case "phase" -> buildPhaseProbe(level);
+            case "extrareset" -> buildExtraReset(level);
             default -> throw new IllegalArgumentException("Unknown scenario " + SCENARIO);
         }
     }
@@ -481,6 +482,53 @@ public final class PanelBenchmark {
             for (int i = 1; i < ringSrc.size(); i++) if (ringSrc.get(i) != ringSrc.get(i - 1)) changes++;
             report.add("  ring source changes=" + changes + " over " + ringSrc.size() + " ticks");
         });
+    }
+
+    private static void buildExtraReset(ServerLevel level) {
+        PanelBlockItem counterItem = (PanelBlockItem) EGItems.COUNTER_GAUGE.get();
+        probeSource(level, counterItem, new BlockPos(0, Y, 60), Blocks.LEVER, "lever");
+    }
+
+    private static void probeSource(ServerLevel level, PanelBlockItem counterItem, BlockPos gaugePos, Block sourceBlock, String name) {
+        var counter = placeCustomPanel(level, gaugePos, FactoryPanelBlock.PanelSlot.TOP_LEFT, counterItem);
+        FactoryPanelPosition cp = counter.getPanelPosition();
+        BlockPos sourcePos = gaugePos.east(2);
+        level.setBlock(sourcePos.below(), Blocks.STONE.defaultBlockState(), 3);
+        BlockState off = sourceBlock.defaultBlockState()
+                .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+        level.setBlock(sourcePos, off, 3);
+        counter.addConnection(new FactoryPanelPosition(sourcePos, FactoryPanelBlock.PanelSlot.TOP_LEFT));
+        var conn = ((net.liukrast.deployer.lib.mixinExtensions.FPBExtension) counter).deployer$getExtra().get(sourcePos);
+        var modes = net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour.extraModes((net.liukrast.deployer.lib.logistics.board.connection.ProvidesConnection) counter, off);
+        report.add("  " + name + ": connected=" + (conn != null) + " modes=" + modes
+                + " default=" + (conn == null ? null : net.liukrast.deployer.lib.logistics.board.connection.ProvidesConnection.getCurrentConnection(conn, () -> null)));
+        int[] t = {0};
+        List<String> log = new ArrayList<>();
+        preTick.add(() -> {
+            t[0]++;
+            var c = (net.liukrast.eg.content.logistics.board.CounterPanelBehaviour) FactoryPanelBehaviour.at(level, cp);
+            switch (t[0]) {
+                case 5, 15, 45, 55 -> setPowered(level, sourcePos, true);
+                case 10, 20, 50, 60 -> setPowered(level, sourcePos, false);
+                case 30 -> {
+                    var cc = ((net.liukrast.deployer.lib.mixinExtensions.FPBExtension) c).deployer$getExtra().get(sourcePos);
+                    if (cc != null) ((net.liukrast.deployer.lib.mixinExtensions.FPCExtension) cc).deployer$setLinkMode(net.liukrast.eg.registry.EGPanelConnections.RESET.get());
+                    c.checkForRedstoneInput();
+                }
+                default -> {}
+            }
+        });
+        postTick.add(() -> {
+            if (t[0] != 9 && t[0] != 21 && t[0] != 46 && t[0] != 61) return;
+            var c = (net.liukrast.eg.content.logistics.board.CounterPanelBehaviour) FactoryPanelBehaviour.at(level, cp);
+            log.add("t" + t[0] + " count=" + c.count + " bulb=" + c.getBulbState());
+        });
+        sanityChecks.add(() -> report.add("  " + name + ": " + String.join(", ", log)));
+    }
+
+    private static void setPowered(ServerLevel level, BlockPos pos, boolean on) {
+        level.setBlock(pos, level.getBlockState(pos).setValue(BlockStateProperties.POWERED, on), 3);
     }
 
     private static FactoryPanelBehaviour chain(ServerLevel level, PanelBlockItem item, FactoryPanelBlock.PanelSlot[] slots, int[] next, FactoryPanelBehaviour from, int length) {
