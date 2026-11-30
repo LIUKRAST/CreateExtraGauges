@@ -67,7 +67,7 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
                     ));
             Expression expression = new ExpressionBuilder(expressionBox.getValue())
                     .variables(variables.keySet())
-                    .functions(ExpressionFunctions.functions())
+                    .functions(functionSet().functions())
                     .build();
 
             variables.forEach(expression::setVariable);
@@ -125,6 +125,12 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
                 graphics.drawString(font, bodyLines.get(i), guiLeft + 9, guiTop + 20 + i * font.lineHeight, 0x722c4b, false);
             }
         }
+    }
+
+    public ExpressionFunctions.FunctionSet functionSet() {
+        return minecraft != null && minecraft.level != null
+                ? ExpressionFunctions.get(minecraft.level.registryAccess())
+                : ExpressionFunctions.withoutDatapacks();
     }
 
     private boolean isOverInfo(double mouseX, double mouseY) {

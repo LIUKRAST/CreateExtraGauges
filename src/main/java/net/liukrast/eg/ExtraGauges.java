@@ -1,6 +1,8 @@
 package net.liukrast.eg;
 
 import net.liukrast.deployer.lib.helper.Constants;
+import net.liukrast.eg.api.ExpressionFunctionDefinition;
+import net.liukrast.eg.api.ExpressionFunctions;
 import net.liukrast.eg.datagen.*;
 import net.liukrast.eg.registry.*;
 import net.minecraft.data.DataGenerator;
@@ -14,6 +16,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 
 import java.util.Collections;
 import java.util.List;
@@ -30,6 +33,8 @@ public class ExtraGauges {
         EGBlockEntityTypes.register(modEventBus);
         EGDisplayTargets.register(modEventBus);
         modEventBus.register(this);
+        modEventBus.addListener(DataPackRegistryEvent.NewRegistry.class, event ->
+                event.dataPackRegistry(ExpressionFunctions.REGISTRY, ExpressionFunctionDefinition.CODEC, ExpressionFunctionDefinition.CODEC));
         modContainer.registerConfig(ModConfig.Type.SERVER, ExtraGaugesConfig.SPEC);
         EGPackets.register();
     }

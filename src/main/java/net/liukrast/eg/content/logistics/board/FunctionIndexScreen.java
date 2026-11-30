@@ -59,12 +59,12 @@ public class FunctionIndexScreen extends Screen {
         intro.addAll(font.split(Component.translatable("expression_gauge.function_index.hint"), CONTENT_WIDTH));
         blocks.add(new Block(null, intro, intro.stream().map(l -> HINT_COLOR).toList()));
 
-        for(var entry : ExpressionFunctions.entries()) {
+        for(var entry : parent.functionSet().entries()) {
             List<FormattedCharSequence> lines = new ArrayList<>();
             List<Integer> colors = new ArrayList<>();
             lines.add(Component.literal(entry.signature()).getVisualOrderText());
             colors.add(SIGNATURE_COLOR);
-            for(var line : font.split(Component.translatable(entry.descriptionKey()), CONTENT_WIDTH - 6)) {
+            for(var line : font.split(entry.description(), CONTENT_WIDTH - 6)) {
                 lines.add(line);
                 colors.add(TEXT_COLOR);
             }

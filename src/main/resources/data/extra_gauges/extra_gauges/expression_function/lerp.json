@@ -1,0 +1,5 @@
+{
+  "arguments": ["a", "b", "t"],
+  "expression": "a + (b - a) * t",
+  "description": { "translate": "expression_gauge.function.lerp" }
+}

@@ -34,9 +34,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
-    /** @deprecated use {@link ExpressionFunctions#functions()}, which also contains the functions registered by addons */
+    /** @deprecated use {@link ExpressionFunctions#get}, which also contains the functions added by datapacks and addons */
     @Deprecated(since = "2.3.0", forRemoval = true)
-    public static final List<Function> FUNCTIONS = ExpressionFunctions.functions();
+    public static final List<Function> FUNCTIONS = ExpressionFunctions.withoutDatapacks().functions();
 
 
     private float output;
@@ -45,6 +45,7 @@ public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
     private Expression compiledExpression;
     private String compiledSource;
     private Set<String> compiledVariables;
+    private ExpressionFunctions.FunctionSet compiledFunctions;
 
     public ExpressionPanelBehaviour(PanelType<?> type, FactoryPanelBlockEntity be, FactoryPanelBlock.PanelSlot slot) {
         super(type, be, slot);
@@ -146,11 +147,13 @@ public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
     }
 
     private Expression compile(Set<String> variables) {
-        if (compiledExpression == null || !numberExpression.equals(compiledSource) || !variables.equals(compiledVariables)) {
+        var functions = ExpressionFunctions.get(getWorld().registryAccess());
+        if (compiledExpression == null || !numberExpression.equals(compiledSource) || !variables.equals(compiledVariables) || functions != compiledFunctions) {
             compiledExpression = new ExpressionBuilder(numberExpression)
                     .variables(variables)
-                    .functions(ExpressionFunctions.functions())
+                    .functions(functions.functions())
                     .build();
+            compiledFunctions = functions;
             compiledSource = numberExpression;
             compiledVariables = Set.copyOf(variables);
         }

@@ -68,7 +68,12 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("expression_gauge.info.open_index", "Click to open the function index");
         add("expression_gauge.function_index.title", "Function Index");
         add("expression_gauge.function_index.operators", "Operators: + - * / % ^");
-        add("expression_gauge.function_index.hint", "Click a function to add it to the expression");
+        add("expression_gauge.function_index.hint", "Click a function to add it to the expression. Datapacks can add more functions");
+        add("expression_gauge.function.min", "The smaller of a and b");
+        add("expression_gauge.function.max", "The larger of a and b");
+        add("expression_gauge.function.clamp", "x limited between lo and hi");
+        add("expression_gauge.function.lerp", "Moves from a to b as t goes from 0 to 1");
+        add("expression_gauge.function.round", "Rounds x to the nearest whole number");
         add("expression_gauge.function.and", "Bitwise AND of the whole parts of a and b");
         add("expression_gauge.function.or", "Bitwise OR of the whole parts of a and b");
         add("expression_gauge.function.xor", "Bitwise XOR: bits that are on in only one of a and b");
