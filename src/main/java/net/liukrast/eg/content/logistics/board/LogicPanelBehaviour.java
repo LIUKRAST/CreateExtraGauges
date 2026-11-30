@@ -54,7 +54,12 @@ public class LogicPanelBehaviour extends ScrollOptionPanelBehaviour<LogicalMode>
 
     @Override
     public BulbState getBulbState() {
-        return redstonePowered ? BulbState.RED : BulbState.DISABLED;
+        return redstonePowered ? BulbState.DISABLED : BulbState.GREEN;
+    }
+
+    @Override
+    public boolean isBulbLit() {
+        return !redstonePowered;
     }
 
     /* DISPLAY LINK */

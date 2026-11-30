@@ -14,7 +14,7 @@ public class EGPanelConnections {
     private EGPanelConnections() {}
     private static final DeferredRegister<PanelConnection<?>> REGISTER = DeferredRegister.create(DeployerRegistries.PANEL_CONNECTION, ExtraGauges.CONSTANTS.getModId());
 
-    public static final DeferredHolder<PanelConnection<?>, PanelConnection<Boolean>> RESET = REGISTER.register("reset", () -> new PanelConnection<Boolean>(on -> ConnectionLine.pack(on ? 0xD97757 : 0x6B3324))
+    public static final DeferredHolder<PanelConnection<?>, PanelConnection<Boolean>> RESET = REGISTER.register("reset", () -> new PanelConnection<Boolean>(on -> ConnectionLine.pack(on ? 0xE5602F : 0x6E2812))
             .readsFrom(DeployerPanelConnections.REDSTONE, on -> on));
 
     @ApiStatus.Internal

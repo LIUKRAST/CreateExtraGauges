@@ -10,6 +10,11 @@ Features
 - String Gauges join their text inputs in an order you choose: drag the inputs in the new Order row of the screen. New inputs go last, so gauges joined in connection order keep working as before ([#109](https://github.com/LIUKRAST/CreateExtraGauges/issues/109)). Hovering an input shows its current text; hovering a connection with a wrench shows its letter
 - String Gauges accept number inputs: the joined text is repeated that many times, like `"ab" * 3` in Python (several numbers are added up and rounded; 0 or less gives an empty string)
 
+Changes
+- Logic and Comparator Gauges light a green bulb while their output is on, instead of a red one while it is off
+- Counter Gauges light a green bulb when they reach their limit and a red one while they are reset
+- Counter Gauges without a limit no longer keep their redstone output always on
+
 Other changes
 - Requires Deployer 1.1.0
 - Updated Chinese (simplified) and Traditional Chinese localisation

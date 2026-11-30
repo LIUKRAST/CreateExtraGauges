@@ -171,7 +171,12 @@ public class ComparatorPanelBehaviour extends ScrollOptionPanelBehaviour<Compara
     //region logic
     @Override
     public BulbState getBulbState() {
-        return redstonePowered ? BulbState.RED : BulbState.DISABLED;
+        return redstonePowered ? BulbState.DISABLED : BulbState.GREEN;
+    }
+
+    @Override
+    public boolean isBulbLit() {
+        return !redstonePowered;
     }
 
     @Override

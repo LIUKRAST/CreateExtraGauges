@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.function.Function;
 
 public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour implements AdvancedValueSettingsBehaviour {
+    private boolean resetActive;
+
     public CounterPanelBehaviour(PanelType<?> type, FactoryPanelBlockEntity be, FactoryPanelBlock.PanelSlot slot) {
         super(Component.translatable("create.logistics.counter_threshold"), type, be, slot);
         between(0, Integer.MAX_VALUE);
@@ -35,7 +37,7 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
 
     @Override
     public void addConnections(PanelConnectionBuilder builder) {
-        builder.registerOutput(DeployerPanelConnections.REDSTONE, () -> count >= value);
+        builder.registerOutput(DeployerPanelConnections.REDSTONE, this::limitReached);
         builder.registerOutput(DeployerPanelConnections.NUMBERS, () -> (float)count);
         builder.registerInput(DeployerPanelConnections.REDSTONE);
         builder.registerInput(EGPanelConnections.RESET);
@@ -95,12 +97,14 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
     public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
         super.easyWrite(nbt, registries, clientPacket);
         nbt.putInt("Count", count);
+        nbt.putBoolean("Reset", resetActive);
     }
 
     @Override
     public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
         super.easyRead(nbt, registries, clientPacket);
         count = nbt.getInt("Count");
+        resetActive = nbt.getBoolean("Reset");
     }
 
     @Override
@@ -110,7 +114,16 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
 
     @Override
     public BulbState getBulbState() {
-        return redstonePowered ? BulbState.RED : BulbState.DISABLED;
+        return resetActive ? BulbState.RED : limitReached() ? BulbState.GREEN : BulbState.DISABLED;
+    }
+
+    @Override
+    public boolean isBulbLit() {
+        return getBulbState() != BulbState.DISABLED;
+    }
+
+    private boolean limitReached() {
+        return value != 0 && count >= value;
     }
 
     @Override
@@ -126,7 +139,8 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
         List<Boolean> resets = getAllValues(EGPanelConnections.RESET.get());
         if(match == null || resets == null) return;
         boolean reset = resets.stream().anyMatch(b -> b);
-        boolean changed = false;
+        boolean changed = reset != resetActive;
+        resetActive = reset;
         if(reset && count != 0) {
             count = 0;
             changed = true;
