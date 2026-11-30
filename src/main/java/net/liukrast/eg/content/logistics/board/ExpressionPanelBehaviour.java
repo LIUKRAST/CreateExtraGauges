@@ -9,6 +9,7 @@ import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
 import net.liukrast.deployer.lib.logistics.board.PanelType;
 import net.liukrast.deployer.lib.logistics.board.connection.PanelConnectionBuilder;
 import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
+import net.liukrast.eg.api.ExpressionFunctions;
 import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.client.player.LocalPlayer;
@@ -33,80 +34,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
-    public static final List<Function> FUNCTIONS = List.of(
-            new Function("and", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int) args[0] & (int) args[1];
-                }
-            },
-            new Function("or", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int) args[0] | (int) args[1];
-                }
-            },
-            new Function("xor", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int) args[0] ^ (int) args[1];
-                }
-            },
-            new Function("not", 1) {
-                @Override
-                public double apply(double... args) {
-                    return ~(int) args[0];
-                }
-            },
-            new Function("nor", 2) {
-                @Override
-                public double apply(double... args) {
-                    return ~((int) args[0] | (int) args[1]);
-                }
-            },
-            new Function("nand", 2) {
-                @Override
-                public double apply(double... args) {
-                    return ~((int) args[0] & (int) args[1]);
-                }
-            },
-            new Function("xnor", 2) {
-                @Override
-                public double apply(double... args) {
-                    return ~((int) args[0] ^ (int) args[1]);
-                }
-            },
-            new Function("shl", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int) args[0] << (int) args[1];
-                }
-            },
-            new Function("shr", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int) args[0] >> (int) args[1];
-                }
-            },
-            new Function("ushr", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int)args[0] >>> (int)args[1];
-                }
-            },
-            new Function("imply", 2) {
-                @Override
-                public double apply(double... args) {
-                    return ~(int)args[0] | (int)args[1];
-                }
-            },
-            new Function("nimply", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int)args[0] & ~ (int)args[1];
-                }
-            }
-    );
+    /** @deprecated use {@link ExpressionFunctions#functions()}, which also contains the functions registered by addons */
+    @Deprecated(since = "2.3.0", forRemoval = true)
+    public static final List<Function> FUNCTIONS = ExpressionFunctions.functions();
 
 
     private float output;
@@ -219,7 +149,7 @@ public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
         if (compiledExpression == null || !numberExpression.equals(compiledSource) || !variables.equals(compiledVariables)) {
             compiledExpression = new ExpressionBuilder(numberExpression)
                     .variables(variables)
-                    .functions(FUNCTIONS)
+                    .functions(ExpressionFunctions.functions())
                     .build();
             compiledSource = numberExpression;
             compiledVariables = Set.copyOf(variables);

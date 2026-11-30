@@ -1,13 +1,17 @@
 package net.liukrast.eg.content.logistics.board;
 
 import net.createmod.catnip.config.ui.BaseConfigScreen;
+import net.createmod.catnip.gui.ScreenOpener;
 import net.createmod.catnip.platform.CatnipServices;
 import net.liukrast.deployer.lib.logistics.board.screen.BasicPanelScreen;
 import net.liukrast.eg.ExtraGauges;
+import net.liukrast.eg.api.ExpressionFunctions;
 import net.liukrast.eg.networking.ExpressionPanelUpdatePacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
@@ -39,9 +43,11 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
         int x = guiLeft;
         int y = guiTop;
         String oldOrDefault = expressionBox == null ? behaviour.getExpression() : expressionBox.getValue();
+        int oldCursor = expressionBox == null ? -1 : expressionBox.getCursorPosition();
         expressionBox = new EditBox(font, x+39, y+54, 130, 20, Component.empty());
         expressionBox.setMaxLength(128);
         expressionBox.setValue(oldOrDefault);
+        if(oldCursor >= 0) expressionBox.setCursorPosition(oldCursor);
         expressionBox.setTextColor(0xFF545454);
         expressionBox.setTextShadow(false);
         expressionBox.setBordered(false);
@@ -61,7 +67,7 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
                     ));
             Expression expression = new ExpressionBuilder(expressionBox.getValue())
                     .variables(variables.keySet())
-                    .functions(ExpressionPanelBehaviour.FUNCTIONS)
+                    .functions(ExpressionFunctions.functions())
                     .build();
 
             variables.forEach(expression::setVariable);
@@ -87,14 +93,15 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
             graphics.blit(TEXTURE, guiLeft + 68 + i*12, guiTop + 70, 55, 53, 11, 17);
             graphics.drawString(font, ""+variables[i], guiLeft + 71 + i*12, guiTop + 73, 0xb57074, false);
         }
-        boolean h = mouseX >= guiLeft + 68 + variables.length*12 && mouseX <= guiLeft + 68 + variables.length*12 + 10 && mouseY >= guiTop + 70 && mouseY <= guiTop + 70 + 10;
-        graphics.blit(TEXTURE, guiLeft + 68 + variables.length*12, guiTop + 70, 67, 56, 10, 12);
+        boolean h = isOverInfo(mouseX, mouseY);
+        graphics.blit(TEXTURE, guiLeft + 68 + variables.length*12, guiTop + 70, 67, h ? 69 : 56, 10, 12);
         if(h)
             graphics.renderTooltip(font, List.of(
                     Component.translatable("expression_gauge.info.title").withStyle(BaseConfigScreen.COLOR_TITLE_C.asStyle()),
                     Component.translatable("expression_gauge.info.line_1").withStyle(ChatFormatting.DARK_GRAY),
                     Component.translatable("expression_gauge.info.line_2").withStyle(ChatFormatting.DARK_GRAY),
-                    Component.translatable("expression_gauge.info.line_3").withStyle(ChatFormatting.DARK_GRAY)
+                    Component.translatable("expression_gauge.info.line_3").withStyle(ChatFormatting.DARK_GRAY),
+                    Component.translatable("expression_gauge.info.open_index").withStyle(ChatFormatting.GOLD)
             ), Optional.empty(), mouseX, mouseY);
 
         // Render error
@@ -120,8 +127,23 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
         }
     }
 
+    private boolean isOverInfo(double mouseX, double mouseY) {
+        int x = guiLeft + 68 + variables.length * 12;
+        int y = guiTop + 70;
+        return mouseX >= x && mouseX <= x + 10 && mouseY >= y && mouseY <= y + 10;
+    }
+
+    public void insertFunction(String name) {
+        if(expressionBox != null) expressionBox.insertText(name + "(");
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if(button == 0 && isOverInfo(mouseX, mouseY)) {
+            if(minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
+            ScreenOpener.open(new FunctionIndexScreen(this));
+            return true;
+        }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
