@@ -1,6 +1,5 @@
 package net.liukrast.eg.content.logistics.board;
 
-import net.liukrast.eg.registry.EGPanelConnections;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
@@ -48,7 +47,6 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
         builder.registerBoth(DeployerPanelConnections.STRING.get(), this::currentValue);
         builder.registerBoth(DeployerPanelConnections.NUMBERS.get(), () -> floatValue);
         builder.registerBoth(DeployerPanelConnections.REDSTONE.get(), () -> isTruthy(currentValue()));
-        builder.registerOutput(EGPanelConnections.RESET.get(), () -> isTruthy(currentValue()));
     }
 
     private static String repeat(String input, long times, int maxLength) {

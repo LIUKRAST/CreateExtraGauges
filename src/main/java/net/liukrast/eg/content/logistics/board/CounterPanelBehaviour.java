@@ -36,7 +36,6 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
     @Override
     public void addConnections(PanelConnectionBuilder builder) {
         builder.registerOutput(DeployerPanelConnections.REDSTONE, () -> count >= value);
-        builder.registerOutput(EGPanelConnections.RESET, () -> count >= value);
         builder.registerOutput(DeployerPanelConnections.NUMBERS, () -> (float)count);
         builder.registerInput(DeployerPanelConnections.REDSTONE);
         builder.registerInput(EGPanelConnections.RESET);

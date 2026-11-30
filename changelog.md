@@ -5,9 +5,10 @@ Features
   `{ "arguments": ["x", "lo", "hi"], "expression": "min(max(x, lo), hi)", "description": "Limits x between lo and hi" }`
   The expression can use its arguments, every other function and the other datapack functions. Functions that call themselves or have an invalid expression are skipped with a warning in the log. Changes apply when the world is loaded again, not with `/reload`
 - Addons can also register Java functions with `ExpressionFunctions.register`
-- Counter Gauges can be reset: connect a gauge that outputs redstone and switch the connection to the new Reset type. While the reset signal is on, the counter stays at 0 ([#104](https://github.com/LIUKRAST/CreateExtraGauges/issues/104)). Logic, Comparator, Counter and String Gauges can output Reset
+- Counter Gauges can be reset: connect a gauge that outputs redstone and switch the connection to the new Reset type. While the reset signal is on, the counter stays at 0 ([#104](https://github.com/LIUKRAST/CreateExtraGauges/issues/104)). Every redstone output can feed Reset, Create's redstone links and the Linked Lever and Button included. Reset connections are drawn in orange, so they are not mistaken for normal redstone connections
 - String Gauges can be disabled with a redstone input: while it is on, the gauge outputs an empty string ([#94](https://github.com/LIUKRAST/CreateExtraGauges/issues/94))
 - String Gauges accept number inputs: the joined text is repeated that many times, like `"ab" * 3` in Python (several numbers are added up and rounded; 0 or less gives an empty string)
 
 Other changes
+- Requires Deployer 1.1.0
 - Updated Chinese (simplified) and Traditional Chinese localisation
