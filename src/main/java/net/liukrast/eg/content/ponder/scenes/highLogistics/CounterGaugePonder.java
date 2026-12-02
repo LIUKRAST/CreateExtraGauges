@@ -1,6 +1,8 @@
 package net.liukrast.eg.content.ponder.scenes.highLogistics;
 
+import com.simibubi.create.AllItems;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
 import com.simibubi.create.foundation.gui.AllIcons;
 import net.createmod.catnip.math.Pointing;
@@ -8,6 +10,9 @@ import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.foundation.instruction.RotateSceneInstruction;
 import net.liukrast.deployer.lib.helper.ponder.Ponder;
+import net.liukrast.deployer.lib.mixinExtensions.FPCExtension;
+import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
+import net.liukrast.eg.registry.EGPanelConnections;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 
@@ -32,6 +37,9 @@ public class CounterGaugePonder implements Ponder {
         scene.idle(50);
 
         var gauge = new FactoryPanelPosition(util.grid().at(2,2,4), FactoryPanelBlock.PanelSlot.BOTTOM_LEFT);
+        var resetButton = util.grid().at(2,3,5);
+        FactoryPanelConnection[] resetLink = new FactoryPanelConnection[1];
+        withGaugeDo(scene, gauge, pb -> resetLink[0] = pb.targetedByLinks.remove(resetButton));
 
         var button = util.grid().at(2,2,7);
         var out = util.select().fromTo(2,2,1,1,3,1);
@@ -123,6 +131,42 @@ public class CounterGaugePonder implements Ponder {
         scene.world().toggleRedstonePower(util.select().position(button));
         IntGaugePonder.setLinkTransmit(scene, button, 0);
         scene.idle(50);
+
+        // Reset connection
+
+        scene.addKeyframe();
+        scene.world().showIndependentSection(util.select().position(resetButton), Direction.WEST);
+        scene.idle(20);
+        withGaugeDo(scene, gauge, pb -> {
+            if(resetLink[0] == null) return;
+            ((FPCExtension)resetLink[0]).deployer$setLinkMode(DeployerPanelConnections.REDSTONE.get());
+            pb.targetedByLinks.put(resetButton, resetLink[0]);
+        });
+        scene.idle(30);
+
+        displayText(scene, gauge, Direction.EAST, 60, false);
+
+        scene.overlay().showControls(util.vector().of(2.15, 3.3, 4.85), Pointing.DOWN, 30)
+                .rightClick()
+                .withItem(AllItems.WRENCH.asStack());
+        scene.idle(15);
+        withGaugeDo(scene, gauge, pb -> {
+            if(resetLink[0] != null) ((FPCExtension)resetLink[0]).deployer$setLinkMode(EGPanelConnections.RESET.get());
+        });
+        scene.idle(25);
+
+        displayText(scene, gauge, Direction.EAST, 60, false);
+
+        scene.world().toggleRedstonePower(util.select().position(resetButton));
+        IntGaugePonder.setLinkTransmit(scene, resetButton, 1);
+        scene.effects().indicateRedstone(resetButton);
+        scene.idle(5);
+        setGaugeCount(scene, gauge, 0);
+        setNixieTubeText(scene, nixie, Component.literal("00"), 1, Direction.DOWN);
+        scene.idle(15);
+        scene.world().toggleRedstonePower(util.select().position(resetButton));
+        IntGaugePonder.setLinkTransmit(scene, resetButton, 0);
+        scene.idle(40);
     }
 
 

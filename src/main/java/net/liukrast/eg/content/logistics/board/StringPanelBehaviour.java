@@ -1,10 +1,14 @@
 package net.liukrast.eg.content.logistics.board;
 
+import java.util.Set;
+import java.util.HashSet;
+import java.util.Comparator;
+import java.util.ArrayList;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
-import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.gui.ScreenOpener;
 import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
@@ -26,13 +30,16 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 public class StringPanelBehaviour extends AbstractPanelBehaviour {
+    private static CompiledRegex floatRegex;
+    private static CompiledRegex redstoneRegex;
+
     public String value, join, regex, replacement;
     private float floatValue = 0;
+    private CompiledRegex filterRegex;
 
     public StringPanelBehaviour(PanelType<?> type, FactoryPanelBlockEntity be, FactoryPanelBlock.PanelSlot slot) {
         super(type, be, slot);
@@ -42,32 +49,127 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
     /* IMPL */
     @Override
     public void addConnections(PanelConnectionBuilder builder) {
-        builder.registerBoth(DeployerPanelConnections.STRING.get(), () -> getDisplayLinkComponent(false).getString());
-        builder.registerOutput(DeployerPanelConnections.NUMBERS.get(), () -> floatValue);
-        builder.registerOutput(DeployerPanelConnections.REDSTONE.get(), () -> isTruthy(getDisplayLinkComponent(false).getString().toLowerCase()));
+        builder.registerBoth(DeployerPanelConnections.STRING.get(), this::currentValue);
+        builder.registerBoth(DeployerPanelConnections.NUMBERS.get(), () -> floatValue);
+        builder.registerBoth(DeployerPanelConnections.REDSTONE.get(), () -> isTruthy(currentValue()));
     }
 
-    private float parseFlexibleFloat(String in) {
-        if (in.isEmpty()) return 0f;
-        try {
-            Pattern pattern = Pattern.compile(ExtraGaugesConfig.STRING_TO_FLOAT_REGEX.get());
-            Matcher matcher = pattern.matcher(in);
+    /**
+     * @return the text inputs sorted by their connection index, which players change by dragging them in the screen,
+     * or {@code null} if a source is not loaded
+     */
+    public List<ConnectionValue<String>> orderedStringInputs() {
+        var inputs = getAllValuesWithSource(DeployerPanelConnections.STRING.get());
+        if(inputs == null) return null;
+        List<ConnectionValue<String>> sorted = new ArrayList<>(inputs);
+        sorted.sort(Comparator.comparingInt(input -> input.connection().amount));
+        return sorted;
+    }
 
-            if (matcher.find()) {
-                try {
-                    return Float.parseFloat(matcher.group());
-                } catch (NumberFormatException e) {
-                    return 0;
-                }
-            }
-        } catch (PatternSyntaxException ignored) {}
-        return 0;
+    private List<FactoryPanelConnection> incomingConnections() {
+        List<FactoryPanelConnection> all = new ArrayList<>();
+        all.addAll(targetedBy.values());
+        all.addAll(targetedByLinks.values());
+        all.addAll(getTargetedByExtra().values());
+        return all;
+    }
+
+    private boolean normalizeIndices() {
+        var all = incomingConnections();
+        Set<Integer> seen = new HashSet<>();
+        boolean duplicate = false;
+        for(var connection : all)
+            if(!seen.add(connection.amount)) duplicate = true;
+        if(!duplicate) return false;
+        all.sort(Comparator.comparingInt(connection -> connection.amount));
+        for(int i = 0; i < all.size(); i++) all.get(i).amount = i;
+        return true;
+    }
+
+    @Override
+    public void onConnectionAdded(FactoryPanelConnection connection) {
+        normalizeIndices();
+        int next = 0;
+        for(var current : incomingConnections())
+            if(current != connection) next = Math.max(next, current.amount + 1);
+        connection.amount = next;
+    }
+
+    /**
+     * Applies the order chosen in the screen.
+     *
+     * @param order the positions of the text inputs, as listed by {@link #orderedStringInputs()}, in their new order
+     */
+    public void setOrder(List<Integer> order) {
+        normalizeIndices();
+        var inputs = orderedStringInputs();
+        if(inputs == null || order.size() != inputs.size() || new HashSet<>(order).size() != order.size()) return;
+        for(int position : order) if(position < 0 || position >= inputs.size()) return;
+        List<FactoryPanelConnection> sorted = new ArrayList<>();
+        for(int position : order) sorted.add(inputs.get(position).connection());
+        var others = incomingConnections();
+        others.removeAll(sorted);
+        others.sort(Comparator.comparingInt(connection -> connection.amount));
+        sorted.addAll(others);
+        for(int i = 0; i < sorted.size(); i++) sorted.get(i).amount = i;
+        blockEntity.notifyUpdate();
+        checkForRedstoneInput();
+    }
+
+    private static String repeat(String input, long times, int maxLength) {
+        if(times <= 0 || input.isEmpty()) return "";
+        long needed = maxLength / input.length() + 1;
+        return input.repeat((int) Math.min(times, needed));
+    }
+
+    @Override
+    public BulbState getBulbState() {
+        return redstonePowered ? BulbState.RED : BulbState.DISABLED;
+    }
+
+    private String currentValue() {
+        return value == null ? "" : value;
+    }
+
+    private static float parseFlexibleFloat(String in) {
+        if (in == null || in.isEmpty()) return 0f;
+        floatRegex = CompiledRegex.refresh(floatRegex, ExtraGaugesConfig.STRING_TO_FLOAT_REGEX.get());
+        if (floatRegex.pattern() == null) return 0f;
+        var matcher = floatRegex.pattern().matcher(in);
+        if (!matcher.find()) return 0f;
+        try {
+            return Float.parseFloat(matcher.group());
+        } catch (NumberFormatException e) {
+            return 0f;
+        }
     }
 
     public boolean isTruthy(String input) {
         if (input.isEmpty()) return false;
-        var regex = ExtraGaugesConfig.STRING_TO_REDSTONE_REGEX.get();
-        return input.toLowerCase().matches(regex);
+        redstoneRegex = CompiledRegex.refresh(redstoneRegex, ExtraGaugesConfig.STRING_TO_REDSTONE_REGEX.get());
+        return redstoneRegex.pattern() != null && redstoneRegex.pattern().matcher(input.toLowerCase()).matches();
+    }
+
+    private String applyFilter(String input) {
+        if (regex.isEmpty()) return input;
+        filterRegex = CompiledRegex.refresh(filterRegex, regex);
+        if (filterRegex.pattern() == null) return "RegexError";
+        try {
+            return filterRegex.pattern().matcher(input).replaceAll(replacement);
+        } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
+            return "RegexError";
+        }
+    }
+
+    private record CompiledRegex(String source, Pattern pattern) {
+        private static CompiledRegex refresh(CompiledRegex cached, String source) {
+            if (cached != null && cached.source.equals(source)) return cached;
+            try {
+                return new CompiledRegex(source, Pattern.compile(source));
+            } catch (PatternSyntaxException e) {
+                return new CompiledRegex(source, null);
+            }
+        }
     }
 
     @Override
@@ -83,7 +185,6 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
     /* DATA */
     @Override
     public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.easyWrite(nbt, registries, clientPacket);
         nbt.putString("Value", value);
         nbt.putString("Join", join);
         nbt.putString("Regex", regex);
@@ -91,8 +192,14 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
     }
 
     @Override
+    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+        nbt.putString("Join", join);
+        nbt.putString("Regex", regex);
+        nbt.putString("Replacement", replacement);
+    }
+
+    @Override
     public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.easyRead(nbt, registries, clientPacket);
         value = nbt.getString("Value");
         join = nbt.getString("Join");
         regex = nbt.getString("Regex");
@@ -106,33 +213,30 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
     public void notifiedFromInput() {
         if (!active)
             return;
-        List<String> result = getAllValues(DeployerPanelConnections.STRING.get());
-        if(result == null) return;
-        String res = String.join(join, result);
-        int maxLength = ExtraGaugesConfig.STRING_MAX_LENGTH.get();
-        if (res.length() > maxLength) res = res.substring(0, maxLength);
-
-        if (!regex.isEmpty()) {
-            try {
-                Pattern pattern = Pattern.compile(regex);
-                res = pattern.matcher(res).replaceAll(replacement);
-            } catch (PatternSyntaxException | IndexOutOfBoundsException e) {
-                res = "RegexError";
-            }
+        if(!getWorld().isClientSide && normalizeIndices()) blockEntity.notifyUpdate();
+        var ordered = orderedStringInputs();
+        List<String> result = ordered == null ? null : ordered.stream().map(ConnectionValue::value).toList();
+        List<Float> repeats = getAllValues(DeployerPanelConnections.NUMBERS.get());
+        List<Boolean> disables = getAllValues(DeployerPanelConnections.REDSTONE.get());
+        if(result == null || repeats == null || disables == null) return;
+        boolean disabled = disables.stream().anyMatch(b -> b);
+        String res = "";
+        if(!disabled) {
+            res = String.join(join, result);
+            int maxLength = ExtraGaugesConfig.STRING_MAX_LENGTH.get();
+            if(!repeats.isEmpty())
+                res = repeat(res, Math.round(repeats.stream().mapToDouble(Float::doubleValue).sum()), maxLength);
+            if (res.length() > maxLength) res = res.substring(0, maxLength);
+            res = applyFilter(res);
         }
-        if (res.equals(value))
+        boolean bulbChanged = disabled != redstonePowered;
+        redstonePowered = disabled;
+        if (res.equals(value) && !bulbChanged)
             return;
         value = res;
         floatValue = parseFlexibleFloat(value);
 
         blockEntity.notifyUpdate();
-        for (FactoryPanelPosition panelPos : targeting) {
-            if (!getWorld().isLoaded(panelPos.pos()))
-                return;
-            FactoryPanelBehaviour behaviour = FactoryPanelBehaviour.at(getWorld(), panelPos);
-            if (behaviour == null) continue;
-            behaviour.checkForRedstoneInput();
-        }
         notifyOutputs();
     }
 

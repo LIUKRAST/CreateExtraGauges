@@ -105,7 +105,13 @@ public class ComparatorPanelBehaviour extends ScrollOptionPanelBehaviour<Compara
         nbt.putBoolean("Advanced", advanced);
         nbt.putIntArray("Right", right);
         nbt.putIntArray("Left", left);
+    }
 
+    @Override
+    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+        super.easyWriteSafe(nbt, registries);
+        nbt.putInt("ComparatorMode", comparatorMode.ordinal());
+        nbt.putBoolean("Advanced", advanced);
     }
 
     @Override
@@ -165,7 +171,12 @@ public class ComparatorPanelBehaviour extends ScrollOptionPanelBehaviour<Compara
     //region logic
     @Override
     public BulbState getBulbState() {
-        return redstonePowered ? BulbState.RED : BulbState.DISABLED;
+        return redstonePowered ? BulbState.DISABLED : BulbState.GREEN;
+    }
+
+    @Override
+    public boolean isBulbLit() {
+        return !redstonePowered;
     }
 
     @Override
@@ -198,13 +209,6 @@ public class ComparatorPanelBehaviour extends ScrollOptionPanelBehaviour<Compara
         if (shouldPower != redstonePowered) return;
         redstonePowered = !shouldPower;
         blockEntity.notifyUpdate();
-        for (FactoryPanelPosition panelPos : targeting) {
-            if (!getWorld().isLoaded(panelPos.pos()))
-                return;
-            FactoryPanelBehaviour behaviour = FactoryPanelBehaviour.at(getWorld(), panelPos);
-            if (behaviour == null) continue;
-            behaviour.checkForRedstoneInput();
-        }
         notifyOutputs();
     }
     //endregion

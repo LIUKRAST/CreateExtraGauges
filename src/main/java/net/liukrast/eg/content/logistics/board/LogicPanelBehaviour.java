@@ -49,19 +49,17 @@ public class LogicPanelBehaviour extends ScrollOptionPanelBehaviour<LogicalMode>
             return;
         redstonePowered = !shouldPower;
         blockEntity.notifyUpdate();
-        for(FactoryPanelPosition panelPos : targeting) {
-            if(!getWorld().isLoaded(panelPos.pos()))
-                return;
-            FactoryPanelBehaviour behaviour = FactoryPanelBehaviour.at(getWorld(), panelPos);
-            if(behaviour == null) continue;
-            behaviour.checkForRedstoneInput();
-        }
         notifyOutputs();
     }
 
     @Override
     public BulbState getBulbState() {
-        return redstonePowered ? BulbState.RED : BulbState.DISABLED;
+        return redstonePowered ? BulbState.DISABLED : BulbState.GREEN;
+    }
+
+    @Override
+    public boolean isBulbLit() {
+        return !redstonePowered;
     }
 
     /* DISPLAY LINK */

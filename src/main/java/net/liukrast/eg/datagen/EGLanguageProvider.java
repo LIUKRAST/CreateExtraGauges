@@ -18,8 +18,8 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         ExtraGauges.CONSTANTS.getElementEntries(BuiltInRegistries.ITEM)
                 .forEach(e -> add(e.getValue().getDescriptionId(), autoName(e.getKey())));
 
-        addShiftSummary(EGBlocks.LINKED_LEVER.asItem(), "Works like a redstone link but includes a lever. Connects to gauges and send an update instantly");
-        addShiftSummary(EGBlocks.LINKED_BUTTON.asItem(), "Works like a redstone link but includes a lever. Connects to gauges and send an update instantly");
+        addShiftSummary(EGBlocks.LINKED_LEVER.asItem(), "Works like a redstone link but includes a lever. Connects to gauges and sends an update instantly");
+        addShiftSummary(EGBlocks.LINKED_BUTTON.asItem(), "Works like a redstone link but includes a button. Connects to gauges and sends an update instantly");
 
         addShiftSummary(EGBlocks.REDSTONE_PORT.asItem(), "Connects real-world redstone to gauges (only ON/OFF)")
                 .addLine("When Wrenched", "Switches from input to output and viceversa");
@@ -65,6 +65,54 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("expression_gauge.info.line_1", "Each connection coming into the gauge");
         add("expression_gauge.info.line_2", "is a unique number you can use for your equations.");
         add("expression_gauge.info.line_3", "Hover a connection with a wrench to see what variable you're looking at");
+        add("panel_connection.extra_gauges.reset", "Reset");
+        add("extra_gauges.gui.string_panel.order", "Order:");
+        add("extra_gauges.gui.string_panel.order.empty", "Connect text inputs to choose their order");
+        add("extra_gauges.gui.string_panel.order.drag", "Drag to change the order");
+        add("expression_gauge.info.open_index", "Click to open the function index");
+        add("expression_gauge.function_index.title", "Function Index");
+        add("expression_gauge.function_index.operators", "Operators: + - * / % ^");
+        add("expression_gauge.function_index.hint", "Click a function to add it to the expression. Datapacks can add more functions");
+        add("expression_gauge.function.min", "The smaller of a and b");
+        add("expression_gauge.function.max", "The larger of a and b");
+        add("expression_gauge.function.clamp", "x limited between lo and hi");
+        add("expression_gauge.function.lerp", "Moves from a to b as t goes from 0 to 1");
+        add("expression_gauge.function.round", "Rounds x to the nearest whole number");
+        add("expression_gauge.function.and", "Bitwise AND of the whole parts of a and b");
+        add("expression_gauge.function.or", "Bitwise OR of the whole parts of a and b");
+        add("expression_gauge.function.xor", "Bitwise XOR: bits that are on in only one of a and b");
+        add("expression_gauge.function.not", "Bitwise NOT: flips every bit of a");
+        add("expression_gauge.function.nand", "NOT of and(a, b)");
+        add("expression_gauge.function.nor", "NOT of or(a, b)");
+        add("expression_gauge.function.xnor", "NOT of xor(a, b)");
+        add("expression_gauge.function.imply", "Bitwise implication: or(not(a), b)");
+        add("expression_gauge.function.nimply", "Bitwise non-implication: and(a, not(b))");
+        add("expression_gauge.function.shl", "Shifts the bits of a left by n places (a times 2^n)");
+        add("expression_gauge.function.shr", "Shifts the bits of a right by n places, keeping the sign");
+        add("expression_gauge.function.ushr", "Shifts the bits of a right by n places, filling with zeros");
+        add("expression_gauge.function.abs", "Absolute value: x without its sign");
+        add("expression_gauge.function.signum", "-1 if x is negative, 0 if zero, 1 if positive");
+        add("expression_gauge.function.floor", "Rounds x down to a whole number");
+        add("expression_gauge.function.ceil", "Rounds x up to a whole number");
+        add("expression_gauge.function.sqrt", "Square root of x");
+        add("expression_gauge.function.cbrt", "Cube root of x");
+        add("expression_gauge.function.pow", "x raised to the power y, same as x^y");
+        add("expression_gauge.function.exp", "e raised to the power x");
+        add("expression_gauge.function.expm1", "exp(x) - 1, precise when x is close to 0");
+        add("expression_gauge.function.log", "Natural logarithm of x (base e)");
+        add("expression_gauge.function.log2", "Logarithm of x in base 2");
+        add("expression_gauge.function.log10", "Logarithm of x in base 10");
+        add("expression_gauge.function.log1p", "log(1 + x), precise when x is close to 0");
+        add("expression_gauge.function.sin", "Sine of x, with x in radians");
+        add("expression_gauge.function.cos", "Cosine of x, with x in radians");
+        add("expression_gauge.function.tan", "Tangent of x, with x in radians");
+        add("expression_gauge.function.cot", "Cotangent of x, with x in radians");
+        add("expression_gauge.function.asin", "Arcsine of x, in radians");
+        add("expression_gauge.function.acos", "Arccosine of x, in radians");
+        add("expression_gauge.function.atan", "Arctangent of x, in radians");
+        add("expression_gauge.function.sinh", "Hyperbolic sine of x");
+        add("expression_gauge.function.cosh", "Hyperbolic cosine of x");
+        add("expression_gauge.function.tanh", "Hyperbolic tangent of x");
 
         add("create.string_panel.input_in_rewrite_mode", "Input gauge cannot be in rewrite mode");
         add("create.display_collector.set", "Source position selected");
@@ -78,6 +126,7 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("extra_gauges.gui.string_panel.replacement", "Replacement:");
 
         add("extra_gauges.counter_panel.no_limit", "No limit");
+        add("extra_gauges.counter_panel.threshold", "Threshold");
 
         add("extra_gauges.gui.filter_panel.eject", "Eject filter");
 
@@ -95,15 +144,15 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         createPonder(
                 "passive_gauge", "Using Passive Gauges to optimize Automated Recipes",
                 "Passive gauges work just like §9Factory §9gauges§r...",
-                "...but you dont need to set the §9amount §rof items to produce.",
-                "When sticks are missing...",
-                "...passive gauge will try to keep in storage just the §9right §9amount§r.",
-                "Once the first recipe starts crafting, the passive gauge automatically §cstops§r."
+                "...but you don't need to set the §9amount §rof items to produce.",
+                "When the pickaxe gauge asks for sticks...",
+                "...the passive gauge crafts §9exactly §9what §9is §9needed§r.",
+                "Once the pickaxe recipe is satisfied, the passive gauge §cstops§r."
         );
 
         createPonder(
                 "expanded_factory_recipes", "Crafting items on larger auto-crafters",
-                "§9Extra §9gauges §rnow supports larger recipes to be crafted with factory gauges.",
+                "With §9Extra §9Gauges§r, factory gauges can craft on larger auto crafters.",
                 "Larger auto crafter setups are obviously needed.",
                 "But smaller recipes can also match larger auto crafter setups, by increasing the §9width §rin the §eGUI§r.",
                 "Don't get scared about your setup height, as soon as it matches the minimum required for the recipe, you're good to go!"
@@ -111,15 +160,15 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
 
         createPonder(
                 "logic_gauge", "Transmit redstone with the logic gauge",
-                "Logic gauges can transmit redstone through it's connections...",
+                "Logic gauges can transmit redstone through their connections...",
                 "...click on the Logic panel to open its menu...",
                 "...press [+] to add a connection...",
                 "...and select another gauge.",
                 "The connection can be removed by left-clicking it with a wrench.",
 
-                "Some blocks can transmit redstone to gauges, some can extract it",
+                "Some blocks, like levers, can send redstone to a gauge, others can receive it from one",
                 "The same [+] icon in the menu can be used to connect to those...",
-                "...but the arrow direction is decided by the output",
+                "...the arrow always points from the block that sends to the block that receives",
 
                 "By holding right-click, you can change the logic gate...",
                 "...and when redstone starts flowing in the gauge...",
@@ -128,23 +177,23 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
 
         createPonder(
                 "integer_gauge", "Transmit integers with the integer gauge",
-                "Int gauges can transmit integers §7(non-decimal numbers)§r through it's connections...",
+                "Int gauges can transmit integers §7(non-decimal numbers)§r through their connections...",
                 "...click on the int panel to open its menu...",
                 "...press [+] to add a connection...",
                 "...and select another gauge.",
                 "The connection can be removed by left-clicking it with a wrench.",
 
-                "Some blocks can transmit integers to gauges, some can extract them",
+                "Some blocks can send numbers to a gauge, others can receive them from one",
                 "The same [+] icon in the menu can be used to connect to those...",
-                "...but the arrow direction is decided by the output",
+                "...the arrow always points from the block that sends to the block that receives",
 
                 "By holding right-click, you can change the operation...",
-                "...and when numbers starts flowing in the gauge...",
+                "...and when numbers start flowing into the gauge...",
                 "All operations are calculated on integers, so the result will not have any decimal part",
                 "A special operation, memory, will be covered in the next ponder",
 
-                "When a redstone connection points to an int gauge...",
-                "...the output will immediately be cancelled, and 0 is returned"
+                "When an int gauge receives redstone through a connection...",
+                "...it pauses and outputs 0 until the signal stops"
         );
 
         createPonder(
@@ -179,12 +228,14 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
                 "Hold right-click to set the threshold...",
                 "...when the count reaches the threshold...",
                 "...the gauge will transmit redstone.",
-                "Counter gauge will also output the current count to panels reading numbers"
+                "Counter gauges also send the current count to gauges that read numbers",
+                "In case you want to reset the gauge before reaching the threshold...",
+                "...using a wrench you can change to reset mode"
         );
 
         createPonder(
                 "string_gauge", "Format text with the string gauge",
-                "String gauges will transfer text over it's connections",
+                "String gauges transfer text through their connections",
                 "Open the menu, click on the [+] icon...",
                 "...and click on a source you want to read text from.",
                 "Other gauges also transfer text.",
@@ -202,12 +253,12 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
 
         createPonder(
                 "string_gauge_rewrite", "Using string gauges to rewrite package addresses",
-                "When a string gauge is attached to a repackager...",
-                "...it will go in rewrite mode.",
-                "Open the string gauge menu, setup a regex and a replacement...",
+                "String gauges can also be used to change package addresses...",
+                "A package must be already created before in the container",
                 "§cHello!",
-                "§aHi!",
-                "When powered, the gauge will now change the address in outgoing packages"
+                "Open the string gauge menu, setup a regex and a replacement...",
+                "When the packager is powered, the package leaves with the new address",
+                "§9Hello?"
         );
 
         createPonder(
@@ -216,12 +267,12 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
                 "Open the menu and click [+] to add a connection...",
                 "...then press on the panel you want to get data from.",
                 "Some other panels can instead read data from your gauge.",
-                "Each connection flowing in the expression gauge will have it's own name...",
+                "Each connection flowing into the expression gauge gets its own name...",
                 "Set-up a mathematical expression inside the gauge...",
                 "a + log(b) - sqrt(2)",
 
-                "When a redstone connection points to an expression gauge...",
-                "...the output will immediately be cancelled, and 0 is returned"
+                "When an expression gauge receives redstone through a connection...",
+                "...it pauses and outputs 0 until the signal stops"
         );
 
         createPonder(
@@ -243,7 +294,7 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
                 "Click on the source you want to gather text from...",
                 "...and place your display collector.",
                 "Open a gauge and connect it to the display collector",
-                "After opening the display collector menu, it will now send text to gauges"
+                "Once linked, the display collector sends the text of its source to the gauge"
         );
 
     }

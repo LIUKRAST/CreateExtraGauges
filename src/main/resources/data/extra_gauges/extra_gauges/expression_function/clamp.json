@@ -1,0 +1,5 @@
+{
+  "arguments": ["x", "lo", "hi"],
+  "expression": "min(max(x, lo), hi)",
+  "description": { "translate": "expression_gauge.function.clamp" }
+}

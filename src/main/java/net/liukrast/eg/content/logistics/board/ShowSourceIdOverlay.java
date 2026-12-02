@@ -18,7 +18,7 @@ public class ShowSourceIdOverlay implements IHaveHoveringInformation {
         if(DeployerClient.SELECTED_CONNECTION == null) return false;
         assert Minecraft.getInstance().level != null;
         var fpb = FactoryPanelBehaviour.at(Minecraft.getInstance().level, DeployerClient.SELECTED_SOURCE);
-        if(!(fpb instanceof ComparatorPanelBehaviour comp && comp.advanced) && !(fpb instanceof ExpressionPanelBehaviour)) return false;
+        if(!(fpb instanceof ComparatorPanelBehaviour comp && comp.advanced) && !(fpb instanceof ExpressionPanelBehaviour) && !(fpb instanceof StringPanelBehaviour)) return false;
         ExtraGauges.CONSTANTS.translate("gui.variable_connection.info_header")
                 .color(BaseConfigScreen.COLOR_TITLE_A)
                 .forGoggles(tooltip);

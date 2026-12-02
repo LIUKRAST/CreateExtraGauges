@@ -1,0 +1,5 @@
+{
+  "arguments": ["x"],
+  "expression": "floor(x + 0.5)",
+  "description": { "translate": "expression_gauge.function.round" }
+}

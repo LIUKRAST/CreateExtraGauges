@@ -1,0 +1,5 @@
+{
+  "arguments": ["a", "b"],
+  "expression": "(a + b + abs(a - b)) / 2",
+  "description": { "translate": "expression_gauge.function.max" }
+}

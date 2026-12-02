@@ -9,6 +9,7 @@ import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
 import net.liukrast.deployer.lib.logistics.board.PanelType;
 import net.liukrast.deployer.lib.logistics.board.connection.PanelConnectionBuilder;
 import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
+import net.liukrast.eg.api.ExpressionFunctions;
 import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.client.player.LocalPlayer;
@@ -33,84 +34,18 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
-    public static final List<Function> FUNCTIONS = List.of(
-            new Function("and", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int) args[0] & (int) args[1];
-                }
-            },
-            new Function("or", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int) args[0] | (int) args[1];
-                }
-            },
-            new Function("xor", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int) args[0] ^ (int) args[1];
-                }
-            },
-            new Function("not", 1) {
-                @Override
-                public double apply(double... args) {
-                    return ~(int) args[0];
-                }
-            },
-            new Function("nor", 2) {
-                @Override
-                public double apply(double... args) {
-                    return ~((int) args[0] | (int) args[1]);
-                }
-            },
-            new Function("nand", 2) {
-                @Override
-                public double apply(double... args) {
-                    return ~((int) args[0] & (int) args[1]);
-                }
-            },
-            new Function("xnor", 2) {
-                @Override
-                public double apply(double... args) {
-                    return ~((int) args[0] ^ (int) args[1]);
-                }
-            },
-            new Function("shl", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int) args[0] << (int) args[1];
-                }
-            },
-            new Function("shr", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int) args[0] >> (int) args[1];
-                }
-            },
-            new Function("ushr", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int)args[0] >>> (int)args[1];
-                }
-            },
-            new Function("imply", 2) {
-                @Override
-                public double apply(double... args) {
-                    return ~(int)args[0] | (int)args[1];
-                }
-            },
-            new Function("nimply", 2) {
-                @Override
-                public double apply(double... args) {
-                    return (int)args[0] & ~ (int)args[1];
-                }
-            }
-    );
+    /** @deprecated use {@link ExpressionFunctions#get}, which also contains the functions added by datapacks and addons */
+    @Deprecated(since = "2.3.0", forRemoval = true)
+    public static final List<Function> FUNCTIONS = ExpressionFunctions.withoutDatapacks().functions();
 
 
     private float output;
     private String numberExpression = "";
+    private final DecimalFormat outputFormat = new DecimalFormat("###.##");
+    private Expression compiledExpression;
+    private String compiledSource;
+    private Set<String> compiledVariables;
+    private ExpressionFunctions.FunctionSet compiledFunctions;
 
     public ExpressionPanelBehaviour(PanelType<?> type, FactoryPanelBlockEntity be, FactoryPanelBlock.PanelSlot slot) {
         super(type, be, slot);
@@ -135,14 +70,17 @@ public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
 
     @Override
     public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.easyWrite(nbt, registries, clientPacket);
         nbt.putFloat("Output", output);
         nbt.putString("Expression", numberExpression);
     }
 
     @Override
+    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+        nbt.putString("Expression", numberExpression);
+    }
+
+    @Override
     public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.easyRead(nbt, registries, clientPacket);
         output = nbt.getFloat("Output");
         numberExpression = nbt.getString("Expression");
     }
@@ -191,11 +129,7 @@ public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
                 ));
 
 
-                Expression expression = new ExpressionBuilder(numberExpression)
-                        .variables(variables.keySet())
-                        .functions(FUNCTIONS)
-                        .build();
-
+                Expression expression = compile(variables.keySet());
                 variables.forEach(expression::setVariable);
 
                 if (expression.validate().isValid()) {
@@ -212,6 +146,20 @@ public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
         notifyOutputs();
     }
 
+    private Expression compile(Set<String> variables) {
+        var functions = ExpressionFunctions.get(getWorld().registryAccess());
+        if (compiledExpression == null || !numberExpression.equals(compiledSource) || !variables.equals(compiledVariables) || functions != compiledFunctions) {
+            compiledExpression = new ExpressionBuilder(numberExpression)
+                    .variables(variables)
+                    .functions(functions.functions())
+                    .build();
+            compiledFunctions = functions;
+            compiledSource = numberExpression;
+            compiledVariables = Set.copyOf(variables);
+        }
+        return compiledExpression;
+    }
+
     public void setFilter(String numberExpression) {
         this.numberExpression = numberExpression;
         blockEntity.notifyUpdate();
@@ -220,8 +168,7 @@ public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
 
     @Override
     public MutableComponent getDisplayLinkComponent(boolean shortVersion) {
-        DecimalFormat df = new DecimalFormat("###.##");
-        return Component.literal(df.format(output));
+        return Component.literal(outputFormat.format(output));
     }
 
     @OnlyIn(Dist.CLIENT)
