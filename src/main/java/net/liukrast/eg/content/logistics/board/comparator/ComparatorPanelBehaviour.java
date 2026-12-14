@@ -11,15 +11,14 @@ import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
 import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import org.antlr.v4.runtime.misc.Triple;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -99,8 +98,8 @@ public class ComparatorPanelBehaviour extends ScrollOptionPanelBehaviour<Compara
 
     // region Data
     @Override
-    public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.easyWrite(nbt, registries, clientPacket);
+    public void easyWrite(CompoundTag nbt, boolean clientPacket) {
+        super.easyWrite(nbt, clientPacket);
         nbt.putInt("ComparatorMode", comparatorMode.ordinal());
         nbt.putBoolean("Advanced", advanced);
         nbt.putIntArray("Right", right);
@@ -108,15 +107,15 @@ public class ComparatorPanelBehaviour extends ScrollOptionPanelBehaviour<Compara
     }
 
     @Override
-    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
-        super.easyWriteSafe(nbt, registries);
+    public void easyWriteSafe(CompoundTag nbt) {
+        super.easyWriteSafe(nbt);
         nbt.putInt("ComparatorMode", comparatorMode.ordinal());
         nbt.putBoolean("Advanced", advanced);
     }
 
     @Override
-    public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.easyRead(nbt, registries, clientPacket);
+    public void easyRead(CompoundTag nbt, boolean clientPacket) {
+        super.easyRead(nbt, clientPacket);
         comparatorMode = ComparingOperator.values()[nbt.getInt("ComparatorMode")];
         advanced = nbt.getBoolean("Advanced");
 

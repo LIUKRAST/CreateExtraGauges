@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -34,7 +33,7 @@ public abstract class PortBlock<T extends BlockEntity> extends FaceAttachedHoriz
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         IBE.onRemove(state, level, pos, newState);
         if (!isMoving && !state.is(newState.getBlock())) {
             for (Direction direction : Direction.values()) {
@@ -44,13 +43,13 @@ public abstract class PortBlock<T extends BlockEntity> extends FaceAttachedHoriz
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
         updateSignalIn(state, level, pos);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         var dir = state.getValue(FACING);
         boolean x1 = dir.getAxis() == Direction.Axis.X;
         boolean x = dir == Direction.EAST;
@@ -71,7 +70,7 @@ public abstract class PortBlock<T extends BlockEntity> extends FaceAttachedHoriz
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if(player.isShiftKeyDown() && player.getItemInHand(hand).isEmpty()) {
             var newState = state.cycle(OUTPUT);
             level.setBlock(pos, newState, 3);
@@ -79,13 +78,13 @@ public abstract class PortBlock<T extends BlockEntity> extends FaceAttachedHoriz
             updateSignalOut(newState, level, pos);
             IWrenchable.playRotateSound(level, pos);
 
-            return ItemInteractionResult.CONSUME;
+            return InteractionResult.CONSUME;
         }
-        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+        return super.use(state, level, pos, player, hand, hitResult);
     }
 
     @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         updateSignalIn(state, level, pos);
     }
@@ -108,7 +107,7 @@ public abstract class PortBlock<T extends BlockEntity> extends FaceAttachedHoriz
     }
 
     @Override
-    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
         return false;
     }
 

@@ -1,5 +1,8 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.liukrast.eg.mixinExtension.TextShadowToggle;
+import net.minecraft.util.Mth;
+import net.liukrast.deployer.lib.network.Network;
 import net.createmod.catnip.config.ui.BaseConfigScreen;
 import net.createmod.catnip.platform.CatnipServices;
 import net.liukrast.deployer.lib.logistics.board.screen.BasicPanelScreen;
@@ -46,7 +49,7 @@ public class StringPanelScreen extends BasicPanelScreen<StringPanelBehaviour> {
             for(int i = 0; i < inputs.size(); i++) {
                 order.add(i);
                 inputValues.add(inputs.get(i).value());
-                inputLetters.add((char) ('a' + Math.clamp(inputs.get(i).connection().amount, 0, 25)));
+                inputLetters.add((char) ('a' + Mth.clamp(inputs.get(i).connection().amount, 0, 25)));
             }
         }
     }
@@ -65,7 +68,7 @@ public class StringPanelScreen extends BasicPanelScreen<StringPanelBehaviour> {
         regexBox.setMaxLength(100);
         if(regexText != null) regexBox.setValue(regexText);
         regexBox.setTextColor(0xFF545454);
-        regexBox.setTextShadow(false);
+        TextShadowToggle.set(regexBox, false);
         regexBox.setBordered(false);
         addRenderableWidget(regexBox);
         var replaceText = replaceBox == null ? behaviour.getReplacement() : replaceBox.getValue();
@@ -73,7 +76,7 @@ public class StringPanelScreen extends BasicPanelScreen<StringPanelBehaviour> {
         replaceBox.setMaxLength(100);
         if(replaceText != null) replaceBox.setValue(replaceText);
         replaceBox.setTextColor(0xFF545454);
-        replaceBox.setTextShadow(false);
+        TextShadowToggle.set(replaceBox, false);
         replaceBox.setBordered(false);
         addRenderableWidget(replaceBox);
 
@@ -83,7 +86,7 @@ public class StringPanelScreen extends BasicPanelScreen<StringPanelBehaviour> {
         joinBox.setMaxLength(100);
         if(joinText != null) joinBox.setValue(joinText);
         joinBox.setTextColor(0xFF545454);
-        joinBox.setTextShadow(false);
+        TextShadowToggle.set(joinBox, false);
         joinBox.setBordered(false);
         addRenderableWidget(joinBox);
     }
@@ -101,7 +104,7 @@ public class StringPanelScreen extends BasicPanelScreen<StringPanelBehaviour> {
     @Override
     public void onConfirm() {
         StringPanelUpdatePacket packet = new StringPanelUpdatePacket(behaviour.getPanelPosition(), joinBox == null ? "" : joinBox.getValue(), regexBox.getValue(), replaceBox.getValue(), orderChanged ? List.copyOf(order) : List.of());
-        CatnipServices.NETWORK.sendToServer(packet);
+        Network.sendToServer(packet);
         super.onConfirm();
     }
 
@@ -113,7 +116,7 @@ public class StringPanelScreen extends BasicPanelScreen<StringPanelBehaviour> {
 
     private int dropSlot(double mouseX) {
         int slot = (int) Math.round((mouseX - (guiLeft + CHIP_X)) / CHIP_STEP);
-        return Math.clamp(slot, 0, order.size() - 1);
+        return Mth.clamp(slot, 0, order.size() - 1);
     }
 
     @Override

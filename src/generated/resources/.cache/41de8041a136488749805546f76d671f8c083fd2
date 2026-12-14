@@ -1,4 +1,4 @@
-// 1.21.1	2026-04-19T01:03:11.7541728	Block Models: extra_gauges
+// 1.20.1	2026-12-14T17:54:18.215231	Block Models: extra_gauges
 549c01203ab8a71f83b1b5a90569b25f1e885e66 assets/extra_gauges/models/block/comparator_gauge.json
 55eccac8a73ea71911e779692c860f70bee63734 assets/extra_gauges/models/block/counter_gauge.json
 ac0307d7469f0d2ed45533e16a40a40d8ce6fa8f assets/extra_gauges/models/block/expression_gauge.json

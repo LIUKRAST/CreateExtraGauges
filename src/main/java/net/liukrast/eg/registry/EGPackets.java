@@ -1,12 +1,11 @@
 package net.liukrast.eg.registry;
 
-import net.createmod.catnip.net.base.BasePacketPayload;
-import net.createmod.catnip.net.base.CatnipPacketRegistry;
+import net.liukrast.deployer.lib.network.BasePacketPayload;
+import net.liukrast.deployer.lib.network.PacketRegistry;
 import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.networking.*;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.liukrast.deployer.lib.network.codec.StreamCodec;
 
 import java.util.Locale;
 
@@ -17,24 +16,20 @@ public enum EGPackets implements BasePacketPayload.PacketTypeProvider {
     FILTER_PANEL_UPDATE(FilterPanelEjectPacket.class, FilterPanelEjectPacket.STREAM_CODEC),
     COMPARATOR_ADVANCED_SETUP(ComparatorAdvancedSetupPacket.class, ComparatorAdvancedSetupPacket.STREAM_CODEC);
 
-    private final CatnipPacketRegistry.PacketType<?> type;
+    private final PacketRegistry.PacketType<?> type;
 
-    <T extends BasePacketPayload> EGPackets(Class<T> clazz, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+    <T extends BasePacketPayload> EGPackets(Class<T> clazz, StreamCodec<? super FriendlyByteBuf, T> codec) {
         String name = this.name().toLowerCase(Locale.ROOT);
-        this.type = new CatnipPacketRegistry.PacketType<>(
-                new CustomPacketPayload.Type<>(ExtraGauges.CONSTANTS.id(name)),
-                clazz, codec
-        );
+        this.type = new PacketRegistry.PacketType<>(ExtraGauges.CONSTANTS.id(name), clazz, codec);
     }
 
-    @SuppressWarnings("unchecked")
     @Override
-    public <T extends CustomPacketPayload> CustomPacketPayload.Type<T> getType() {
-        return (CustomPacketPayload.Type<T>) this.type.type();
+    public PacketRegistry.PacketType<?> getType() {
+        return this.type;
     }
 
     public static void register() {
-        CatnipPacketRegistry packetRegistry = new CatnipPacketRegistry(ExtraGauges.CONSTANTS.getModId(), ExtraGauges.CONSTANTS.getProtocol());
+        PacketRegistry packetRegistry = new PacketRegistry(ExtraGauges.CONSTANTS.getModId(), ExtraGauges.CONSTANTS.getProtocol());
         for (EGPackets packet : EGPackets.values()) {
             packetRegistry.registerPacket(packet.type);
         }

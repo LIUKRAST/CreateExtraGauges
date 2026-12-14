@@ -16,7 +16,6 @@ import net.liukrast.deployer.lib.logistics.board.connection.PanelConnectionBuild
 import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
 import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPartialModels;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -95,16 +94,16 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
     }
 
     @Override
-    public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.easyWrite(nbt, registries, clientPacket);
+    public void easyWrite(CompoundTag nbt, boolean clientPacket) {
+        super.easyWrite(nbt, clientPacket);
         nbt.putInt("Count", count);
         nbt.putBoolean("Reset", resetActive);
         nbt.putBoolean("InputPowered", inputPowered);
     }
 
     @Override
-    public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.easyRead(nbt, registries, clientPacket);
+    public void easyRead(CompoundTag nbt, boolean clientPacket) {
+        super.easyRead(nbt, clientPacket);
         count = nbt.getInt("Count");
         resetActive = nbt.getBoolean("Reset");
         inputPowered = nbt.contains("InputPowered") ? nbt.getBoolean("InputPowered") : !nbt.getBoolean("RedstonePowered");
@@ -112,7 +111,7 @@ public class CounterPanelBehaviour extends NumericalScrollPanelBehaviour impleme
 
     @Override
     public Item getItem() {
-        return EGItems.COUNTER_GAUGE.asItem();
+        return EGItems.COUNTER_GAUGE.get().asItem();
     }
 
     @Override

@@ -11,12 +11,11 @@ import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.mixinExtension.DCFinder;
 import net.liukrast.eg.registry.EGBlockEntityTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nonnull;
@@ -40,21 +39,21 @@ public class DisplayCollectorBlockEntity extends DisplayLinkBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(CompoundTag tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if(!tag.contains("text")) return;
-        DynamicOps<Tag> dynamicops = registries.createSerializationContext(NbtOps.INSTANCE);
-        ComponentSerialization.FLAT_CODEC
+        DynamicOps<Tag> dynamicops = NbtOps.INSTANCE;
+        ExtraCodecs.FLAT_COMPONENT
                 .parse(dynamicops, tag.get("text"))
                 .resultOrPartial(ExtraGauges.CONSTANTS.getLogger()::error)
                 .ifPresent(this::setComponent);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
-        DynamicOps<Tag> dynamicops = registries.createSerializationContext(NbtOps.INSTANCE);
-        ComponentSerialization.FLAT_CODEC
+    protected void write(CompoundTag tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
+        DynamicOps<Tag> dynamicops = NbtOps.INSTANCE;
+        ExtraCodecs.FLAT_COMPONENT
                 .encodeStart(dynamicops, getComponent())
                 .resultOrPartial(ExtraGauges.CONSTANTS.getLogger()::error)
                 .ifPresent(tag1 -> tag.put("text", tag1));

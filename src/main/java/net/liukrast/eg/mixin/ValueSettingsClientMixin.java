@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(ValueSettingsClient.class)
+@Mixin(value = ValueSettingsClient.class, remap = false)
 public class ValueSettingsClientMixin {
     @Shadow private Minecraft mc;
 

@@ -5,31 +5,29 @@ import com.simibubi.create.AllItems;
 import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.registry.EGBlocks;
 import net.liukrast.eg.registry.EGItems;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.common.conditions.IConditionBuilder;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
-public class EGRecipeProvider extends RecipeProvider implements IConditionBuilder {
+public class EGRecipeProvider extends RecipeProvider {
 
-    public EGRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    public EGRecipeProvider(PackOutput output) {
+        super(output);
     }
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput output) {
+    protected void buildRecipes(@NotNull Consumer<FinishedRecipe> output) {
         makeGauge(EGItems.LOGIC_GAUGE.get(), Items.REDSTONE_TORCH, output);
         makeGauge(EGItems.INT_GAUGE.get(), Items.QUARTZ, output);
         makeGauge(EGItems.COMPARATOR_GAUGE.get(), Items.COMPARATOR, output);
         makeGauge(EGItems.COUNTER_GAUGE.get(), AllItems.TRANSMITTER.get(), output);
         makeGauge(EGItems.PASSIVE_GAUGE.get(), AllItems.STURDY_SHEET.get(), output);
         makeGauge(EGItems.STRING_GAUGE.get(), Items.PAPER, output);
-        makeGauge(EGItems.EXPRESSION_GAUGE.get(), EGItems.INT_GAUGE.asItem(), output);
+        makeGauge(EGItems.EXPRESSION_GAUGE.get(), EGItems.INT_GAUGE.get().asItem(), output);
         makeGauge(EGItems.FILTER_GAUGE.get(), AllItems.FILTER.get(), output);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, EGBlocks.INT_SELECTOR.get())
@@ -54,28 +52,28 @@ public class EGRecipeProvider extends RecipeProvider implements IConditionBuilde
                 .requires(EGBlocks.DISPLAY_COLLECTOR.get())
                 .unlockedBy("has_display_collector", has(EGBlocks.DISPLAY_COLLECTOR.get())).save(output, ExtraGauges.CONSTANTS.id("display_link"));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, EGItems.PASSIVE_GAUGE)
-                .requires(EGItems.PASSIVE_GAUGE)
-                .unlockedBy("has_passive_gauge", has(EGItems.PASSIVE_GAUGE)).save(output, ExtraGauges.CONSTANTS.id("passive_gauge_clear"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, EGItems.PASSIVE_GAUGE.get())
+                .requires(EGItems.PASSIVE_GAUGE.get())
+                .unlockedBy("has_passive_gauge", has(EGItems.PASSIVE_GAUGE.get())).save(output, ExtraGauges.CONSTANTS.id("passive_gauge_clear"));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, EGItems.FILTER_GAUGE)
-                .requires(EGItems.FILTER_GAUGE)
-                .unlockedBy("has_filter_gauge", has(EGItems.FILTER_GAUGE)).save(output, ExtraGauges.CONSTANTS.id("filter_gauge_clear"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, EGItems.FILTER_GAUGE.get())
+                .requires(EGItems.FILTER_GAUGE.get())
+                .unlockedBy("has_filter_gauge", has(EGItems.FILTER_GAUGE.get())).save(output, ExtraGauges.CONSTANTS.id("filter_gauge_clear"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, EGBlocks.REDSTONE_PORT)
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, EGBlocks.REDSTONE_PORT.get())
                 .pattern("a").pattern("b")
                 .define('a', Items.REDSTONE_LAMP)
                 .define('b', AllItems.IRON_SHEET)
                 .unlockedBy("has_iron_sheet", has(AllItems.IRON_SHEET)).save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, EGBlocks.ROSE_QUARTZ_PORT)
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, EGBlocks.ROSE_QUARTZ_PORT.get())
                 .pattern("a").pattern("b")
                 .define('a', AllBlocks.ROSE_QUARTZ_LAMP)
                 .define('b', AllItems.IRON_SHEET)
                 .unlockedBy("has_iron_sheet", has(AllItems.IRON_SHEET)).save(output);
     }
 
-    public void makeGauge(Item result, Item ingredient, @NotNull RecipeOutput output) {
+    public void makeGauge(Item result, Item ingredient, @NotNull Consumer<FinishedRecipe> output) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, result, 2)
                 .requires(AllItems.PRECISION_MECHANISM)
                 .requires(ingredient)

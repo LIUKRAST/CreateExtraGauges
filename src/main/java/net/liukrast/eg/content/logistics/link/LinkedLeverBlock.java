@@ -17,7 +17,7 @@ public class LinkedLeverBlock extends LinkedControlBlock {
     }
 
     @Override
-    protected void use(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
+    public void use(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
         withBlockEntityDo(level, pos, be -> {
             var cycled = state.cycle(POWERED);
             level.setBlock(pos, cycled, 3);

@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.List;
 
-@Mixin(PackageRepackageHelper.class)
+@Mixin(value = PackageRepackageHelper.class, remap = false)
 public class PackageRepackageHelperMixin {
     @ModifyExpressionValue(
             method = "repackBasedOnRecipes",
@@ -33,7 +33,7 @@ public class PackageRepackageHelperMixin {
                 if(slot.isEmpty()) {
                     result.set(i, stack);
                     break;
-                } else if(ItemStack.isSameItemSameComponents(stack, slot)) {
+                } else if(ItemStack.isSameItemSameTags(stack, slot)) {
                     int canPut = slot.getMaxStackSize() - slot.getCount();
                     slot.setCount(slot.getCount() + Mth.clamp(stack.getCount(), 0, canPut));
                     stack.setCount(Math.max(stack.getCount()-canPut, 0));
@@ -51,7 +51,7 @@ public class PackageRepackageHelperMixin {
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/item/ItemStack;copyWithCount(I)Lnet/minecraft/world/item/ItemStack;",
                     ordinal = 0
-            )
+            , remap = true)
     )
     private ItemStack repackBasedOnRecipes(ItemStack instance, int count, Operation<ItemStack> original) {
         return instance.copy();

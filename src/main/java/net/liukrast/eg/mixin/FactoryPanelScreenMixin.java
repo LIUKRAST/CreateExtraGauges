@@ -1,5 +1,6 @@
 package net.liukrast.eg.mixin;
 
+import net.liukrast.deployer.lib.network.Network;
 import com.google.common.collect.ImmutableList;
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
@@ -30,10 +31,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -48,7 +49,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-@Mixin(FactoryPanelScreen.class)
+@Mixin(value = FactoryPanelScreen.class, remap = false)
 public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen {
     @Unique private static final ResourceLocation extra_gauges$TEXTURE = ExtraGauges.CONSTANTS.id("textures/gui/auto_crafting_gauge.png");
 
@@ -64,7 +65,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen {
     @Unique private int extra_gauges$width = 3;
     @Unique private int extra_gauges$height = 3;
 
-    @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z"))
+    @Inject(method = "<init>", at = @At("RETURN"))
     private void init(FactoryPanelBehaviour behaviour, CallbackInfo ci) {
         WidthModifier extra = (WidthModifier) behaviour;
         extra_gauges$width = extra.extra_gauges$getWidth();
@@ -74,14 +75,14 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen {
     private void searchForCraftingRecipe(CallbackInfo ci, @Local(name = "output") ItemStack output, @Local(name = "itemsToUse") Set<Item> itemsToUse, @Local(name = "level") ClientLevel level) {
         if(availableCraftingRecipe != null) return;
         extra_gauges$availableMechanicalRecipe = level.getRecipeManager()
-                .getAllRecipesFor(AllRecipeTypes.MECHANICAL_CRAFTING.<CraftingInput, MechanicalCraftingRecipe>getType())
+                .getAllRecipesFor(AllRecipeTypes.MECHANICAL_CRAFTING.<RecipeType<MechanicalCraftingRecipe>>getType())
                 .parallelStream()
-                .filter(r -> output.getItem() == r.value().getResultItem(level.registryAccess())
+                .filter(r -> output.getItem() == r.getResultItem(level.registryAccess())
                         .getItem()).filter(r -> {
                     if (AllRecipeTypes.shouldIgnoreInAutomation(r))
                         return false;
                     Set<Item> itemsUsed = new HashSet<>();
-                    for (Ingredient ingredient : r.value().getIngredients()) {
+                    for (Ingredient ingredient : r.getIngredients()) {
                         if (ingredient.isEmpty())
                             continue;
                         boolean available = false;
@@ -98,22 +99,21 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen {
                     return itemsUsed.size() >= itemsToUse.size();
                 })
                 .findAny()
-                .map(RecipeHolder::value)
                 .orElse(null);
     }
 
     @Definition(id = "availableCraftingRecipe", field = "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelScreen;availableCraftingRecipe:Lnet/minecraft/world/item/crafting/CraftingRecipe;")
     @Expression("this.availableCraftingRecipe != null")
-    @ModifyExpressionValue(method = "init", at = @At("MIXINEXTRAS:EXPRESSION"))
+    @ModifyExpressionValue(method = "init", at = @At("MIXINEXTRAS:EXPRESSION"), remap = true)
     private boolean init(boolean original) {
         return original || extra_gauges$availableMechanicalRecipe != null;
     }
 
-    @WrapOperation(method = "lambda$init$5", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/crafting/CraftingRecipe;getResultItem(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;"))
-    private ItemStack lambda$init$5(CraftingRecipe instance, HolderLookup.Provider provider, Operation<ItemStack> original) {
+    @WrapOperation(method = "lambda$init$5", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/crafting/CraftingRecipe;getResultItem(Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack;", remap = true))
+    private ItemStack lambda$init$5(CraftingRecipe instance, RegistryAccess registryAccess, Operation<ItemStack> original) {
         if(extra_gauges$availableMechanicalRecipe != null) return extra_gauges$availableMechanicalRecipe
-                .getResultItem(provider);
-        return original.call(instance, provider);
+                .getResultItem(registryAccess);
+        return original.call(instance, registryAccess);
     }
 
     @Definition(id = "availableCraftingRecipe", field = "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelScreen;availableCraftingRecipe:Lnet/minecraft/world/item/crafting/CraftingRecipe;")
@@ -252,7 +252,7 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen {
         return builder.build();
     }
 
-    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, remap = true)
     private void mouseClicked(double mouseX, double mouseY, int pButton, CallbackInfoReturnable<Boolean> cir) {
         if(!craftingActive) return;
         if(mouseX > guiLeft+56+75 && mouseX < guiLeft+56+75+8 && mouseY > guiTop+23+14 && mouseY < guiTop+23+14+16) {
@@ -278,6 +278,6 @@ public abstract class FactoryPanelScreenMixin extends AbstractSimiScreen {
     @Inject(method = "sendIt", at = @At("TAIL"))
     private void sendIt(FactoryPanelPosition toRemove, boolean clearPromises, CallbackInfo ci, @Local(name = "pos") FactoryPanelPosition pos) {
         FactoryPanelChangeSizePacket packet = new FactoryPanelChangeSizePacket(pos, extra_gauges$width);
-        CatnipServices.NETWORK.sendToServer(packet);
+        Network.sendToServer(packet);
     }
 }

@@ -1,17 +1,9 @@
+
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.150'
     id 'idea'
-}
-
-tasks.named('wrapper', Wrapper).configure {
-    // Define wrapper values here so as to not have to always do so when updating gradlew.properties.
-    // Switching this to Wrapper.DistributionType.ALL will download the full gradle sources that comes with
-    // documentation attached on cursor hover of gradle classes and methods. However, this comes with increased
-    // file size for Gradle. If you do switch this to ALL, run the Gradle wrapper task twice afterwards.
-    // (Verify by checking gradle/wrapper/gradle-wrapper.properties to see if distributionUrl now points to `-all`)
-    distributionType = Wrapper.DistributionType.BIN
 }
 
 version = mod_version
@@ -20,15 +12,13 @@ group = mod_group_id
 repositories {
     mavenLocal()
     maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
-    maven { url = "https://mvn.devos.one/snapshots" } // Registrate
-    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
+    maven { url = "https://maven.tterrag.com" } // Registrate
+    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" } // JEI
     maven { url = "https://maven.blamejared.com/"}
     maven { url = "https://cursemaven.com"}
     maven { url = "https://maven.liukrast.net"} //Deployer
     maven { url = "https://api.modrinth.com/maven" }
-    flatDir {
-        dirs 'libs'
-    }
+    mavenCentral()
 }
 
 base {
@@ -36,10 +26,9 @@ base {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
     withSourcesJar()
 }
-
 
 sourceSets {
     test
@@ -55,17 +44,13 @@ configurations {
     benchRuntimeOnly.extendsFrom runtimeOnly
 }
 
-neoForge {
-    // Specify the version of NeoForge to use.
-    version = project.neo_version
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
         minecraftVersion = project.parchment_minecraft_version
     }
-
-    // This line is optional. Access Transformers are automatically detected
-    // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
 
     // Default run configurations.
     // These can be tweaked, removed, or duplicated as needed.
@@ -73,14 +58,15 @@ neoForge {
         client {
             client()
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
             programArgument "--username=dih"
         }
 
         server {
             server()
             programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
+
         }
 
         // This run config launches GameTestServer and runs all registered gametests, then exits.
@@ -88,7 +74,7 @@ neoForge {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             type = "gameTestServer"
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
         benchmark {
@@ -140,41 +126,48 @@ neoForge {
     }
 }
 
-neoForge.addModdingDependenciesTo(sourceSets.bench)
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+legacyForge.addModdingDependenciesTo(sourceSets.bench)
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+jar {
+    manifest.attributes("MixinConfigs": "${mod_id}.mixins.json")
+}
+
+obfuscation {
+    createRemappingConfiguration(configurations.localRuntime)
+}
 
 dependencies {
     benchImplementation sourceSets.main.output
-    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
-    implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
-    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
-    runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
-    implementation("com.tterrag.registrate:Registrate:${registrate_version}")
+    modImplementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+    modImplementation("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}")
+    modCompileOnly("dev.engine-room.flywheel:flywheel-forge-api-${minecraft_version}:${flywheel_version}")
+    modRuntimeOnly("dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}")
+    modImplementation("com.tterrag.registrate:Registrate:${registrate_version}")
 
-    implementation(jarJar("io.github.llamalad7:mixinextras-neoforge:0.5.5") { version { strictly "[0.5.0,)"; prefer "0.5.5" } })
+    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.0"))
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:0.5.0") { version { strictly "[0.5.0,)"; prefer "0.5.0" } })
     implementation(jarJar("net.objecthunter:exp4j:0.4.8"))
     additionalRuntimeClasspath 'net.objecthunter:exp4j:0.4.8'
 
-    implementation("net.liukrast:deployer-1.21.1:${deployer_version}")
-    compileOnly("net.liukrast:constants_manager-${minecraft_version}:${constants_manager_version}")
+    modImplementation("net.liukrast:deployer-${minecraft_version}:${deployer_version}")
+    modCompileOnly("net.liukrast:constants_manager-${minecraft_version}:${constants_manager_version}")
 
-    // compile against the JEI API but do not include it at runtime
-    compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}")
-    // at runtime, use the full JEI jar for NeoForge
-    localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
-
-    implementation fileTree(dir: "${rootDir}/libs", include: ['*.jar'])
+    modCompileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+    modCompileOnly("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
+    modLocalRuntime("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
     if (project.findProperty("withFL") == "true") {
-        localRuntime("maven.modrinth:QMGO17gm:${project.findProperty("fl_version") ?: "1.6.1"}")
-    }
-
-    // Compat (Create: FluidLogistics crashes next to Create Factory Logistics, so it is left out of -PwithFL runs)
-    if (project.findProperty("withFL") != "true") {
-        localRuntime "maven.modrinth:createfluidlogistic:1.3.3-mc1.21.1"
+        modLocalRuntime("maven.modrinth:QMGO17gm:${project.findProperty("fl_version") ?: "cFuYsO3r"}")
     }
 }
-
-sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     def properties = new Properties()
@@ -194,7 +187,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 
 sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
+legacyForge.ideSyncTask generateModMetadata
 
 publishing {
     publications {

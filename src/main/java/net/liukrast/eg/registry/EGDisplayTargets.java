@@ -5,8 +5,8 @@ import com.simibubi.create.api.behaviour.display.DisplayTarget;
 import com.simibubi.create.api.registry.CreateRegistries;
 import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.content.logistics.link.FactoryPanelDisplayTarget;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
 
 public class EGDisplayTargets {
     private EGDisplayTargets() {}

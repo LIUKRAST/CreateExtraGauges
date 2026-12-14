@@ -15,7 +15,6 @@ import net.createmod.catnip.data.Pair;
 import net.liukrast.eg.content.logistics.board.StringPanelBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -34,7 +33,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
-@Mixin(PackagerBlockEntity.class)
+@Mixin(value = PackagerBlockEntity.class, remap = false)
 public abstract class PackagerBlockEntityMixin extends SmartBlockEntity implements PackagerRegexData {
 
     @Shadow
@@ -46,12 +45,12 @@ public abstract class PackagerBlockEntityMixin extends SmartBlockEntity implemen
     }
 
     @Inject(method = "read", at = @At("RETURN"))
-    private void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
+    private void read(CompoundTag compound, boolean clientPacket, CallbackInfo ci) {
         extra_gauges$regexData = compound.contains("extra_gauges$regexData") ? compound.getString("extra_gauges$regexData") : null;
     }
 
     @Inject(method = "write", at = @At("RETURN"))
-    private void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
+    private void write(CompoundTag compound, boolean clientPacket, CallbackInfo ci) {
         if(extra_gauges$regexData != null)
             compound.putString("extra_gauges$regexData", extra_gauges$regexData);
     }

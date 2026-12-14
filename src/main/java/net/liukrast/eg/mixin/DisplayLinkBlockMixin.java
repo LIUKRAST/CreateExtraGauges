@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.function.Consumer;
 
-@Mixin(DisplayLinkBlock.class)
+@Mixin(value = DisplayLinkBlock.class, remap = false)
 public class DisplayLinkBlockMixin {
 
     @Inject(method = "forEachAttachedGatherer", at = @At("HEAD"))

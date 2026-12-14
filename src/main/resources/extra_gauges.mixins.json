@@ -6,7 +6,8 @@
   "minVersion": "0.8",
   "plugin": "net.liukrast.eg.ExtraGaugesMixinPlugin",
   "package": "net.liukrast.eg.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "extra_gauges.refmap.json",
   "mixins": [
 	"BeltTunnelBlockEntityMixin",
     "ContraptionMixin",
@@ -25,6 +26,7 @@
   ],
   "client": [
 	"ClickToLinkBlockItemMixin",
+	"EditBoxMixin",
 	"FactoryPanelScreenMixin"
   ],
   "injectors": {

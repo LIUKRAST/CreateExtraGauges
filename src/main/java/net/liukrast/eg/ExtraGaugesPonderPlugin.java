@@ -1,5 +1,6 @@
 package net.liukrast.eg;
 
+import net.minecraft.core.registries.Registries;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
 import net.createmod.ponder.api.registration.PonderPlugin;
@@ -41,13 +42,13 @@ public class ExtraGaugesPonderPlugin implements PonderPlugin {
                 .addPonder(new ExpressionGaugePonder());
         HELPER.forComponents(EGItems.FILTER_GAUGE.get())
                 .addPonder(new FilterGaugePonder());
-        HELPER.forComponents(EGBlocks.DISPLAY_COLLECTOR.asItem())
+        HELPER.forComponents(EGBlocks.DISPLAY_COLLECTOR.get().asItem())
                 .addPonder(new DisplayCollectorPonder());
         var ext = new ExpandedCraftingPonder();
         HELPER.forComponents(EGItems.PASSIVE_GAUGE.get())
                 .addPonder(new PassiveGaugePonder())
                 .addPonder(ext);
-        HELPER.forComponents(AllBlocks.FACTORY_GAUGE.asItem())
+        HELPER.forComponents(AllBlocks.FACTORY_GAUGE.get().asItem())
                 .addPonder(ext);
     }
 
@@ -64,6 +65,6 @@ public class ExtraGaugesPonderPlugin implements PonderPlugin {
                 .add(EGItems.EXPRESSION_GAUGE.get())
                 .add(EGItems.STRING_GAUGE.get())
                 .add(EGItems.FILTER_GAUGE.get())
-                .add(EGBlocks.DISPLAY_COLLECTOR.asItem());
+                .add(EGBlocks.DISPLAY_COLLECTOR.get().asItem());
     }
 }

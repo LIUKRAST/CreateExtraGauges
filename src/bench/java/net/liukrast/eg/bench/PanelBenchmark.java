@@ -1,7 +1,6 @@
 package net.liukrast.eg.bench;
 
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
@@ -29,7 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraftforge.items.ItemStackHandler;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,13 +39,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.TickEvent;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -54,7 +53,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.*;
 
-@EventBusSubscriber(modid = "eg_bench")
+@Mod.EventBusSubscriber(modid = "eg_bench")
 public final class PanelBenchmark {
     private static final boolean ENABLED = Boolean.getBoolean("eg.bench");
     private static final String SCENARIO = System.getProperty("eg.bench.scenario", "stock");
@@ -87,15 +86,15 @@ public final class PanelBenchmark {
     }
 
     @SubscribeEvent
-    public static void onTickStart(ServerTickEvent.Pre event) {
-        if (!ENABLED) return;
+    public static void onTickStart(TickEvent.ServerTickEvent event) {
+        if (!ENABLED || event.phase != TickEvent.Phase.START) return;
         if (measuringScenario) preTick.forEach(Runnable::run);
         tickStart = System.nanoTime();
     }
 
     @SubscribeEvent
-    public static void onTickEnd(ServerTickEvent.Post event) {
-        if (!ENABLED) return;
+    public static void onTickEnd(TickEvent.ServerTickEvent event) {
+        if (!ENABLED || event.phase != TickEvent.Phase.END) return;
         long duration = System.nanoTime() - tickStart;
         if (measuringScenario) postTick.forEach(Runnable::run);
         tick++;
@@ -211,7 +210,7 @@ public final class PanelBenchmark {
             ring.get((i + 1) % 3).addConnection(ring.get(i).getPanelPosition());
 
         List<FactoryPanelBehaviour> all = new ArrayList<>(ring);
-        FactoryPanelBehaviour previous = ring.getFirst();
+        FactoryPanelBehaviour previous = ring.get(0);
         for (int i = 0; i < 30; i++) {
             var panel = placeCustomPanel(level, nextPos(next), slots[next[0]++ % 4], logicItem);
             panel.addConnection(previous.getPanelPosition());
@@ -246,7 +245,7 @@ public final class PanelBenchmark {
             long connected = all.stream().filter(p -> !p.targetedBy.isEmpty()).count();
             report.add("  sanity: logic panels=" + all.size() + ", with an input=" + connected
                     + ", string panels with value=" + strings.stream().filter(s -> s.value != null && !s.value.isEmpty()).count() + "/" + strings.size()
-                    + ", last string value='" + strings.getLast().value + "'");
+                    + ", last string value='" + strings.get(strings.size() - 1).value + "'");
         });
     }
 
@@ -268,8 +267,8 @@ public final class PanelBenchmark {
             target.notifiedFromInput();
             String live = target.value;
             CompoundTag tag = new CompoundTag();
-            target.write(tag, level.registryAccess(), false);
-            target.read(tag, level.registryAccess(), false);
+            target.write(tag, false);
+            target.read(tag, false);
             target.notifiedFromInput();
             report.add("  sanity: expected='" + expected + "', live='" + live + "', after reload='" + target.value + "'"
                     + (expected.equals(live) && expected.equals(target.value) ? " OK" : " MISMATCH"));
@@ -293,8 +292,10 @@ public final class PanelBenchmark {
             link.behaviour.freqId = NETWORK;
 
         ItemStack listFilter = AllItems.FILTER.asStack();
-        listFilter.set(AllDataComponents.FILTER_ITEMS, ItemContainerContents.fromItems(List.of(
-                new ItemStack(Items.OAK_PLANKS), new ItemStack(Items.BIRCH_PLANKS))));
+        ItemStackHandler listItems = new ItemStackHandler(18);
+        listItems.setStackInSlot(0, new ItemStack(Items.OAK_PLANKS));
+        listItems.setStackInSlot(1, new ItemStack(Items.BIRCH_PLANKS));
+        listFilter.getOrCreateTag().put("Items", listItems.serializeNBT());
 
         var filter = (FilterPanelBehaviour) placeCustomPanel(level, new BlockPos(4, Y, 60), FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.FILTER_GAUGE.get());
         filter.setFilter(listFilter);
@@ -315,9 +316,9 @@ public final class PanelBenchmark {
             var liveFilter = (FilterPanelBehaviour) FactoryPanelBehaviour.at(level, filterPos);
             var liveTarget = FactoryPanelBehaviour.at(level, targetPos);
             boolean swapped = liveFilter.getFilter().is(Items.BIRCH_PLANKS);
-            boolean arrangement = liveTarget.activeCraftingArrangement.getFirst().is(Items.BIRCH_PLANKS);
+            boolean arrangement = liveTarget.activeCraftingArrangement.get(0).is(Items.BIRCH_PLANKS);
             report.add("  sanity: filter gauge item=" + BuiltInRegistries.ITEM.getKey(liveFilter.getFilter().getItem())
-                    + ", first arrangement slot=" + BuiltInRegistries.ITEM.getKey(liveTarget.activeCraftingArrangement.getFirst().getItem())
+                    + ", first arrangement slot=" + BuiltInRegistries.ITEM.getKey(liveTarget.activeCraftingArrangement.get(0).getItem())
                     + (swapped && arrangement ? " OK" : " MISMATCH"));
         });
     }
@@ -439,7 +440,7 @@ public final class PanelBenchmark {
         }
         for (int i = 0; i < 3; i++)
             ring.get((i + 1) % 3).addConnection(ring.get(i).getPanelPosition());
-        FactoryPanelBehaviour ringEnd = chain(level, logicItem, slots, next, ring.getFirst(), 30);
+        FactoryPanelBehaviour ringEnd = chain(level, logicItem, slots, next, ring.get(0), 30);
 
         // A gauge with no inputs: NOR outputs true, OR outputs false
         var steady = placeCustomPanel(level, nextPos(next), slots[next[0]++ % 4], logicItem);
@@ -454,7 +455,7 @@ public final class PanelBenchmark {
         FactoryPanelPosition rv = ringVanilla.getPanelPosition(), sv = steadyVanilla.getPanelPosition();
         List<Boolean> ringVan = new ArrayList<>(), steadyVan = new ArrayList<>();
 
-        FactoryPanelPosition r0 = ring.getFirst().getPanelPosition(), re = ringEnd.getPanelPosition();
+        FactoryPanelPosition r0 = ring.get(0).getPanelPosition(), re = ringEnd.getPanelPosition();
         FactoryPanelPosition s0 = steady.getPanelPosition(), se = steadyEnd.getPanelPosition();
         List<Boolean> ringSrc = new ArrayList<>(), ringOut = new ArrayList<>(), steadySrc = new ArrayList<>(), steadyOut = new ArrayList<>();
         int[] probeTick = {0};
@@ -556,7 +557,7 @@ public final class PanelBenchmark {
         List<Integer> misses = new ArrayList<>();
         for (int i = 0; i < out.size(); i++) if (!out.get(i).equals(source.get(i))) misses.add(i);
         if (!misses.isEmpty() && misses.size() < out.size() / 2)
-            sb.append("lag0 misses at ticks ").append(misses.getFirst()).append("..").append(misses.getLast()).append(" (").append(misses.size()).append(") ");
+            sb.append("lag0 misses at ticks ").append(misses.get(0)).append("..").append(misses.get(misses.size() - 1)).append(" (").append(misses.size()).append(") ");
         return sb.toString().trim();
     }
 

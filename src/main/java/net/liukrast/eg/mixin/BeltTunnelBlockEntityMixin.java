@@ -5,7 +5,6 @@ import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.mixinExtension.DCFinder;
 import net.liukrast.eg.content.logistics.link.DisplayCollectorBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -22,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.HashSet;
 import java.util.Set;
 
-@Mixin(BeltTunnelBlockEntity.class)
+@Mixin(value = BeltTunnelBlockEntity.class, remap = false)
 public abstract class BeltTunnelBlockEntityMixin extends BlockEntity implements DCFinder {
 
     @Unique private final Set<BlockPos> extra_gauges$targetingDisplayCollectors = new HashSet<>();
@@ -34,9 +33,9 @@ public abstract class BeltTunnelBlockEntityMixin extends BlockEntity implements 
     @Override public Set<BlockPos> extra_gauges$targetingDisplayCollectors() {return extra_gauges$targetingDisplayCollectors;}
 
     @Inject(method = "write", at = @At("HEAD"))
-    private void writeSafe(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
+    private void writeSafe(CompoundTag tag, boolean clientPacket, CallbackInfo ci) {
         ListTag list = new ListTag();
-        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+        var ops = NbtOps.INSTANCE;
         for(BlockPos pos : extra_gauges$targetingDisplayCollectors) {
             BlockPos.CODEC.encodeStart(ops, pos)
                     .resultOrPartial(ExtraGauges.CONSTANTS.getLogger()::error)
@@ -46,11 +45,11 @@ public abstract class BeltTunnelBlockEntityMixin extends BlockEntity implements 
     }
 
     @Inject(method = "read", at = @At("HEAD"))
-    private void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
+    private void read(CompoundTag tag, boolean clientPacket, CallbackInfo ci) {
         if(!tag.contains("extra_gauges$targetingDisplayCollectors")) return;
         ListTag list = tag.get("extra_gauges$targetingDisplayCollectors") instanceof ListTag l ? l : new ListTag();
         extra_gauges$targetingDisplayCollectors.clear();
-        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+        var ops = NbtOps.INSTANCE;
         for(Tag tag1 : list) {
             BlockPos.CODEC
                     .parse(ops, tag1)

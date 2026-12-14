@@ -1,5 +1,7 @@
 package net.liukrast.eg.content.logistics.board.comparator;
 
+import net.liukrast.eg.mixinExtension.TextShadowToggle;
+import net.liukrast.deployer.lib.network.Network;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
 import net.createmod.catnip.config.ui.BaseConfigScreen;
@@ -51,14 +53,14 @@ public class ComparatorPanelScreen extends BasicPanelScreen<ComparatorPanelBehav
         numberBox.setValue(oldOrDefault);
         numberBox.setMaxLength(11);
         numberBox.setTextColor(0xFF545454);
-        numberBox.setTextShadow(false);
+        TextShadowToggle.set(numberBox, false);
         numberBox.setBordered(false);
         addRenderableWidget(numberBox);
     }
 
     @Override
     public void onConfirm() {
-        CatnipServices.NETWORK.sendToServer(
+        Network.sendToServer(
                         new ValueSettingsPacket(
                                 behaviour.blockEntity.getBlockPos(),
                                 1, current,
@@ -66,7 +68,7 @@ public class ComparatorPanelScreen extends BasicPanelScreen<ComparatorPanelBehav
                                 AllKeys.ctrlDown(), behaviour.netId()
                         ));
         if(advanced) {
-            CatnipServices.NETWORK.sendToServer(new ComparatorAdvancedSetupPacket(
+            Network.sendToServer(new ComparatorAdvancedSetupPacket(
                     behaviour.getPanelPosition(),
                     right,
                     left
@@ -76,7 +78,7 @@ public class ComparatorPanelScreen extends BasicPanelScreen<ComparatorPanelBehav
         }
         try {
             int number = Integer.parseInt(numberBox.getValue());
-            CatnipServices.NETWORK.sendToServer(
+            Network.sendToServer(
                     new ValueSettingsPacket(
                             behaviour.blockEntity.getBlockPos(),
                             2, number,

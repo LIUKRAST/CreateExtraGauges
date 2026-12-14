@@ -21,14 +21,13 @@ import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPanelConnections;
 import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -176,7 +175,7 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
 
     @Override
     public Item getItem() {
-        return EGItems.STRING_GAUGE.asItem();
+        return EGItems.STRING_GAUGE.get().asItem();
     }
 
     @Override
@@ -186,7 +185,7 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
 
     /* DATA */
     @Override
-    public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
+    public void easyWrite(CompoundTag nbt, boolean clientPacket) {
         nbt.putString("Value", value);
         nbt.putString("Join", join);
         nbt.putString("Regex", regex);
@@ -194,14 +193,14 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
     }
 
     @Override
-    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+    public void easyWriteSafe(CompoundTag nbt) {
         nbt.putString("Join", join);
         nbt.putString("Regex", regex);
         nbt.putString("Replacement", replacement);
     }
 
     @Override
-    public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
+    public void easyRead(CompoundTag nbt, boolean clientPacket) {
         value = nbt.getString("Value");
         join = nbt.getString("Join");
         regex = nbt.getString("Regex");

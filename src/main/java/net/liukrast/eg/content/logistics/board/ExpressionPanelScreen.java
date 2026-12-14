@@ -1,5 +1,7 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.liukrast.eg.mixinExtension.TextShadowToggle;
+import net.liukrast.deployer.lib.network.Network;
 import net.createmod.catnip.config.ui.BaseConfigScreen;
 import net.createmod.catnip.gui.ScreenOpener;
 import net.createmod.catnip.platform.CatnipServices;
@@ -49,7 +51,7 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
         expressionBox.setValue(oldOrDefault);
         if(oldCursor >= 0) expressionBox.setCursorPosition(oldCursor);
         expressionBox.setTextColor(0xFF545454);
-        expressionBox.setTextShadow(false);
+        TextShadowToggle.set(expressionBox, false);
         expressionBox.setBordered(false);
         expressionBox.setResponder(str -> evaluateExpression());
         addRenderableWidget(expressionBox);
@@ -111,7 +113,7 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
         var bodyLines = this.font.split(Component.literal(error), maxBodyWidth);
 
         if (bodyLines.size() > 2) {
-            graphics.drawString(font, bodyLines.getFirst(), guiLeft + 9, guiTop + 20, 0x722c4b, false);
+            graphics.drawString(font, bodyLines.get(0), guiLeft + 9, guiTop + 20, 0x722c4b, false);
 
             String firstLine = font.substrByWidth(FormattedText.of(error), maxBodyWidth).getString();
             String remaining = error.substring(firstLine.length()).stripLeading();
@@ -165,7 +167,7 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
 
     @Override
     public void onConfirm() {
-        CatnipServices.NETWORK.sendToServer(new ExpressionPanelUpdatePacket(behaviour.getPanelPosition(), expressionBox.getValue()));
+        Network.sendToServer(new ExpressionPanelUpdatePacket(behaviour.getPanelPosition(), expressionBox.getValue()));
         super.onConfirm();
     }
 }

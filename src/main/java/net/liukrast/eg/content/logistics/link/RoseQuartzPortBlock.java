@@ -1,6 +1,5 @@
 package net.liukrast.eg.content.logistics.link;
 
-import com.mojang.serialization.MapCodec;
 import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
 import net.liukrast.eg.registry.EGBlockEntityTypes;
 import net.minecraft.core.BlockPos;
@@ -23,16 +22,10 @@ import java.util.List;
 @NonnullDefault
 public class RoseQuartzPortBlock extends PortBlock<RoseQuartzPortBlockEntity> {
 
-    public static final MapCodec<RoseQuartzPortBlock> CODEC = simpleCodec(RoseQuartzPortBlock::new);
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
 
     public RoseQuartzPortBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -89,7 +82,7 @@ public class RoseQuartzPortBlock extends PortBlock<RoseQuartzPortBlockEntity> {
     }
 
     @Override
-    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return !state.getValue(OUTPUT) ? state.getValue(POWER) : 0;
     }
 

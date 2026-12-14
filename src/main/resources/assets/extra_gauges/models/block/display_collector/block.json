@@ -1,6 +1,6 @@
 {
 	"credit": "Made with Blockbench",
-	"loader": "neoforge:composite",
+	"loader": "forge:composite",
 	"parent": "block/block",
 	"textures": {
 		"particle": "create:block/brass_casing"

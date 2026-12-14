@@ -1,5 +1,6 @@
 package net.liukrast.eg.datagen;
 
+import net.minecraft.core.registries.Registries;
 import net.liukrast.deployer.lib.helper.datagen.DeployerLanguageProviderImpl;
 import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.registry.EGBlocks;
@@ -18,13 +19,13 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         ExtraGauges.CONSTANTS.getElementEntries(BuiltInRegistries.ITEM)
                 .forEach(e -> add(e.getValue().getDescriptionId(), autoName(e.getKey())));
 
-        addShiftSummary(EGBlocks.LINKED_LEVER.asItem(), "Works like a redstone link but includes a lever. Connects to gauges and sends an update instantly");
-        addShiftSummary(EGBlocks.LINKED_BUTTON.asItem(), "Works like a redstone link but includes a button. Connects to gauges and sends an update instantly");
+        addShiftSummary(EGBlocks.LINKED_LEVER.get().asItem(), "Works like a redstone link but includes a lever. Connects to gauges and sends an update instantly");
+        addShiftSummary(EGBlocks.LINKED_BUTTON.get().asItem(), "Works like a redstone link but includes a button. Connects to gauges and sends an update instantly");
 
-        addShiftSummary(EGBlocks.REDSTONE_PORT.asItem(), "Connects real-world redstone to gauges (only ON/OFF)")
+        addShiftSummary(EGBlocks.REDSTONE_PORT.get().asItem(), "Connects real-world redstone to gauges (only ON/OFF)")
                 .addLine("When Wrenched", "Switches from input to output and viceversa");
 
-        addShiftSummary(EGBlocks.ROSE_QUARTZ_PORT.asItem(), "Connects real-world redstone to gauges (Number connection, 0-15)")
+        addShiftSummary(EGBlocks.ROSE_QUARTZ_PORT.get().asItem(), "Connects real-world redstone to gauges (Number connection, 0-15)")
                 .addLine("When Wrenched", "Switches from input to output and viceversa");
 
         add("create.logistics.filter.shift_click_to_set", "Sneak-Click with item to set");

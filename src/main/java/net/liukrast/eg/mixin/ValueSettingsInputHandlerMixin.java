@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.Block;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(ValueSettingsInputHandler.class)
+@Mixin(value = ValueSettingsInputHandler.class, remap = false)
 public class ValueSettingsInputHandlerMixin {
     @ModifyExpressionValue(
             method = "onBlockActivated",

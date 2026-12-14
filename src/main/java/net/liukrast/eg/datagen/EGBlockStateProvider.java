@@ -5,8 +5,8 @@ import net.liukrast.eg.content.logistics.link.RedstonePortBlock;
 import net.liukrast.eg.content.logistics.link.RoseQuartzPortBlock;
 import net.liukrast.eg.registry.EGBlocks;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraftforge.client.model.generators.BlockStateProvider;
+import net.minecraftforge.common.data.ExistingFileHelper;
 
 public class EGBlockStateProvider extends BlockStateProvider {
     public EGBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {

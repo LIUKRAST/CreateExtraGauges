@@ -10,10 +10,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(LinkHandler.class)
+@Mixin(value = LinkHandler.class, remap = false)
 public class LinkHandlerMixin {
     @ModifyExpressionValue(
-            method = "onBlockActivated", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isShiftKeyDown()Z")
+            method = "onBlockActivated", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isShiftKeyDown()Z", remap = true)
     )
     private static boolean shiftKeyCondition(boolean original,
                                              @Local(name = "world") Level world,

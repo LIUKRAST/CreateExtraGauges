@@ -30,7 +30,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -44,9 +43,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.items.wrapper.InvWrapper;
 
 public class PassivePanelBehaviour extends OrderingPanelBehaviour implements WidthModifier {
 
@@ -82,10 +81,10 @@ public class PassivePanelBehaviour extends OrderingPanelBehaviour implements Wid
             var by = panel.targetedBy.get(this.getPanelPosition());
             if(by == null) continue;
             int toBeAdded = (int) (by.amount*Math.ceil((float)panel.count/panel.recipeOutput));
-            if(!panel.upTo) toBeAdded *= panel.getMaxStackSize();
+            if(!panel.upTo) toBeAdded *= panel.getFilter().getMaxStackSize();
             needed+=toBeAdded;
         }
-        int stackSize = getMaxStackSize();
+        int stackSize = getFilter().getMaxStackSize();
         int count;
         boolean upTo;
         if(needed%stackSize == 0) {
@@ -216,24 +215,24 @@ public class PassivePanelBehaviour extends OrderingPanelBehaviour implements Wid
     }
 
     @Override
-    public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.easyWrite(nbt, registries, clientPacket);
-        nbt.put("Filter", getFilter().saveOptional(registries));
+    public void easyWrite(CompoundTag nbt, boolean clientPacket) {
+        super.easyWrite(nbt, clientPacket);
+        nbt.put("Filter", getFilter().save(new CompoundTag()));
         nbt.putInt("FilterAmount", count);
         nbt.putBoolean("UpTo", upTo);
         if(width != 3) nbt.putInt("extra_gauges$CraftWidth", width);
     }
 
     @Override
-    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
-        super.easyWriteSafe(nbt, registries);
-        nbt.put("Filter", getFilter().saveOptional(registries));
+    public void easyWriteSafe(CompoundTag nbt) {
+        super.easyWriteSafe(nbt);
+        nbt.put("Filter", getFilter().save(new CompoundTag()));
     }
 
     @Override
-    public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.easyRead(nbt, registries, clientPacket);
-        filter = FilterItemStack.of(registries, nbt.getCompound("Filter"));
+    public void easyRead(CompoundTag nbt, boolean clientPacket) {
+        super.easyRead(nbt, clientPacket);
+        filter = FilterItemStack.of(nbt.getCompound("Filter"));
         count = nbt.getInt("FilterAmount");
         upTo = nbt.getBoolean("UpTo");
         width = nbt.contains("extra_gauges$CraftWidth") ? nbt.getInt("extra_gauges$CraftWidth") : 3;
@@ -252,7 +251,7 @@ public class PassivePanelBehaviour extends OrderingPanelBehaviour implements Wid
         if (getFilter(side).getItem() instanceof FilterItem) {
             if (!player.isCreative() || ItemHelper
                     .extract(new InvWrapper(player.getInventory()),
-                            stack -> ItemStack.isSameItemSameComponents(stack, getFilter(side)), true)
+                            stack -> ItemStack.isSameItemSameTags(stack, getFilter(side)), true)
                     .isEmpty())
                 player.getInventory()
                         .placeItemBackInInventory(getFilter(side).copy());
@@ -291,7 +290,7 @@ public class PassivePanelBehaviour extends OrderingPanelBehaviour implements Wid
 
     @Override
     public int getMultiplier() {
-        return upTo ? 1 : getMaxStackSize();
+        return upTo ? 1 : getFilter().getMaxStackSize();
     }
 
     @Override

@@ -1,19 +1,20 @@
 package net.liukrast.eg.networking;
 
+import net.liukrast.deployer.lib.network.codec.StreamCodecs;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
-import com.simibubi.create.foundation.networking.BlockEntityConfigurationPacket;
+import net.liukrast.deployer.lib.network.BlockEntityConfigurationPacket;
 import net.liukrast.eg.mixinExtension.WidthModifier;
 import net.liukrast.eg.registry.EGPackets;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import net.liukrast.deployer.lib.network.codec.ByteBufCodecs;
+import net.liukrast.deployer.lib.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 
 public class FactoryPanelChangeSizePacket extends BlockEntityConfigurationPacket<FactoryPanelBlockEntity> {
-    public static final StreamCodec<RegistryFriendlyByteBuf, FactoryPanelChangeSizePacket> STREAM_CODEC = StreamCodec.composite(
-            FactoryPanelPosition.STREAM_CODEC, packet -> packet.position,
+    public static final StreamCodec<FriendlyByteBuf, FactoryPanelChangeSizePacket> STREAM_CODEC = StreamCodec.composite(
+            StreamCodecs.FACTORY_PANEL_POSITION, packet -> packet.position,
             ByteBufCodecs.INT, packet -> packet.width,
             FactoryPanelChangeSizePacket::new
     );

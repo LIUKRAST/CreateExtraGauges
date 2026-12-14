@@ -1,20 +1,21 @@
 package net.liukrast.eg.networking;
 
+import net.liukrast.deployer.lib.network.codec.StreamCodecs;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
 import net.liukrast.deployer.lib.logistics.board.PanelConfigurationPacket;
 import net.liukrast.eg.content.logistics.board.StringPanelBehaviour;
 import net.liukrast.eg.registry.EGPackets;
 import net.liukrast.eg.registry.EGPanels;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import net.liukrast.deployer.lib.network.codec.ByteBufCodecs;
+import net.liukrast.deployer.lib.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 
 public class StringPanelUpdatePacket extends PanelConfigurationPacket<StringPanelBehaviour> {
-    public static final StreamCodec<RegistryFriendlyByteBuf, StringPanelUpdatePacket> STREAM_CODEC = StreamCodec.composite(
-            FactoryPanelPosition.STREAM_CODEC, packet -> packet.position,
+    public static final StreamCodec<FriendlyByteBuf, StringPanelUpdatePacket> STREAM_CODEC = StreamCodec.composite(
+            StreamCodecs.FACTORY_PANEL_POSITION, packet -> packet.position,
             ByteBufCodecs.STRING_UTF8, packet -> packet.join,
             ByteBufCodecs.STRING_UTF8, packet -> packet.regex,
             ByteBufCodecs.STRING_UTF8, packet -> packet.replace,

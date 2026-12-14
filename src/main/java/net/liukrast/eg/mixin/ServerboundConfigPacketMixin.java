@@ -1,12 +1,12 @@
 package net.liukrast.eg.mixin;
 
-import net.createmod.catnip.net.packets.ServerboundConfigPacket;
+import net.createmod.catnip.net.ServerboundConfigPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(ServerboundConfigPacket.class)
+@Mixin(value = ServerboundConfigPacket.class, remap = false)
 public class ServerboundConfigPacketMixin {
 
     @Inject(method = "serialize", at = @At("HEAD"), cancellable = true)

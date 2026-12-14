@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
-@Mixin(PackagerBlockEntity.class)
+@Mixin(value = PackagerBlockEntity.class, remap = false)
 public class PackagerBlockEntitySendMixin {
     @Shadow public String signBasedAddress;
 

@@ -1,29 +1,29 @@
 package net.liukrast.eg.networking;
 
+import net.liukrast.deployer.lib.network.codec.StreamCodecs;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
-import io.netty.buffer.ByteBuf;
 import net.liukrast.deployer.lib.logistics.board.PanelConfigurationPacket;
 import net.liukrast.eg.content.logistics.board.comparator.ComparatorPanelBehaviour;
 import net.liukrast.eg.registry.EGPackets;
 import net.liukrast.eg.registry.EGPanels;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import net.liukrast.deployer.lib.network.codec.ByteBufCodecs;
+import net.liukrast.deployer.lib.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Arrays;
 
 public class ComparatorAdvancedSetupPacket extends PanelConfigurationPacket<ComparatorPanelBehaviour> {
 
-    public static final StreamCodec<ByteBuf, int[]> INT_ARRAY_CODEC = ByteBufCodecs.INT
+    public static final StreamCodec<FriendlyByteBuf, int[]> INT_ARRAY_CODEC = ByteBufCodecs.INT
             .apply(ByteBufCodecs.list())
             .map(
                     list -> list.stream().mapToInt(Integer::intValue).toArray(),
                     array -> Arrays.stream(array).boxed().toList()
             );
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ComparatorAdvancedSetupPacket> STREAM_CODEC = StreamCodec.composite(
-            FactoryPanelPosition.STREAM_CODEC, packet -> packet.position,
+    public static final StreamCodec<FriendlyByteBuf, ComparatorAdvancedSetupPacket> STREAM_CODEC = StreamCodec.composite(
+            StreamCodecs.FACTORY_PANEL_POSITION, packet -> packet.position,
             INT_ARRAY_CODEC, packet -> packet.right,
             INT_ARRAY_CODEC, packet -> packet.left,
             ComparatorAdvancedSetupPacket::new

@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.link;
 
+import net.minecraft.world.InteractionHand;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.block.WrenchableDirectionalBlock;
@@ -40,7 +41,7 @@ public abstract class LinkedControlBlock extends WrenchableDirectionalBlock impl
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos fromPos, boolean movedByPiston) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos fromPos, boolean movedByPiston) {
         if (level.isClientSide)
             return;
 
@@ -84,21 +85,13 @@ public abstract class LinkedControlBlock extends WrenchableDirectionalBlock impl
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         return onBlockEntityUse(level, pos, be -> {
             this.use(state, level, pos, player);
             return InteractionResult.SUCCESS;
         });
     }
 
-    @Override
-    protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
-        if (explosion.canTriggerBlocks()) {
-            this.use(state, level, pos, null);
-        }
-
-        super.onExplosionHit(state, level, pos, explosion, dropConsumer);
-    }
 
     protected abstract void use(BlockState state, Level level, BlockPos pos, @Nullable Player player);
 
@@ -128,7 +121,7 @@ public abstract class LinkedControlBlock extends WrenchableDirectionalBlock impl
     }
 
     @Override
-    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
         return false;
     }
 

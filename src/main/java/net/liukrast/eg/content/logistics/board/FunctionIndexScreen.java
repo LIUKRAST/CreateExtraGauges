@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.minecraft.util.Mth;
 import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.api.ExpressionFunctions;
 import net.minecraft.client.gui.GuiGraphics;
@@ -83,7 +84,7 @@ public class FunctionIndexScreen extends Screen {
             used += block.height() + GAP;
         }
         if(!current.isEmpty()) pages.add(current);
-        page = Math.clamp(page, 0, pages.size() - 1);
+        page = Mth.clamp(page, 0, pages.size() - 1);
     }
 
     private int left() {
@@ -134,7 +135,7 @@ public class FunctionIndexScreen extends Screen {
     }
 
     private void turnPage(int delta) {
-        int next = Math.clamp(page + delta, 0, pages.size() - 1);
+        int next = Mth.clamp(page + delta, 0, pages.size() - 1);
         if(next == page) return;
         page = next;
         playClick();
@@ -171,7 +172,7 @@ public class FunctionIndexScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if(scrollY != 0) turnPage(scrollY < 0 ? 1 : -1);
         return true;
     }

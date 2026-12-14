@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-@Mixin(ClickToLinkBlockItem.class)
+@Mixin(value = ClickToLinkBlockItem.class, remap = false)
 public class ClickToLinkBlockItemMixin {
     @ModifyArg(method = "clientTick", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/outliner/Outline$OutlineParams;colored(I)Lnet/createmod/catnip/outliner/Outline$OutlineParams;"))
     private static int clientTick(int color, @Local(name = "blockItem") ClickToLinkBlockItem blockItem) {

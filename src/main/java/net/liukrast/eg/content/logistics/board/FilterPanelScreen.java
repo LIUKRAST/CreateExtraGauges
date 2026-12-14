@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.liukrast.deployer.lib.network.Network;
 import net.createmod.catnip.platform.CatnipServices;
 import net.liukrast.deployer.lib.logistics.board.screen.BasicPanelScreen;
 import net.liukrast.eg.ExtraGauges;
@@ -29,7 +30,7 @@ public class FilterPanelScreen extends BasicPanelScreen<FilterPanelBehaviour> {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if(mouseX >= guiLeft+41 && mouseX <= guiLeft+41+24 && mouseY >= guiTop+30 && mouseY <= guiTop+30+19) {
-            CatnipServices.NETWORK.sendToServer(new FilterPanelEjectPacket(behaviour.getPanelPosition()));
+            Network.sendToServer(new FilterPanelEjectPacket(behaviour.getPanelPosition()));
             assert minecraft != null;
             minecraft.setScreen(null);
             return true;

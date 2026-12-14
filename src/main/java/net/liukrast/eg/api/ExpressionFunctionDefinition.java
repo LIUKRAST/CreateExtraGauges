@@ -3,7 +3,7 @@ package net.liukrast.eg.api;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.util.ExtraCodecs;
 
 import java.util.List;
 
@@ -15,6 +15,6 @@ public record ExpressionFunctionDefinition(List<String> arguments, String expres
     public static final Codec<ExpressionFunctionDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.listOf().fieldOf("arguments").forGetter(ExpressionFunctionDefinition::arguments),
             Codec.STRING.fieldOf("expression").forGetter(ExpressionFunctionDefinition::expression),
-            ComponentSerialization.CODEC.optionalFieldOf("description", Component.empty()).forGetter(ExpressionFunctionDefinition::description)
+            ExtraCodecs.COMPONENT.optionalFieldOf("description", Component.empty()).forGetter(ExpressionFunctionDefinition::description)
     ).apply(instance, ExpressionFunctionDefinition::new));
 }

@@ -1,6 +1,5 @@
 package net.liukrast.eg.content.logistics.link;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import net.liukrast.eg.registry.EGBlockEntityTypes;
@@ -20,19 +19,17 @@ import org.lwjgl.system.NonnullDefault;
 
 @NonnullDefault
 public class IntSelectorBlock extends FaceAttachedHorizontalDirectionalBlock implements IBE<IntSelectorBlockEntity>, IWrenchable {
-    public static final MapCodec<IntSelectorBlock> CODEC = simpleCodec(IntSelectorBlock::new);
-
     public IntSelectorBlock(Properties properties) {
         super(properties);
     }
 
     @Override
-    protected void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
+    public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
         IBE.onRemove(state, worldIn, pos, newState);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         var dir = state.getValue(FACING);
         boolean x1 = dir.getAxis() == Direction.Axis.X;
         boolean x = dir == Direction.EAST;
@@ -68,12 +65,7 @@ public class IntSelectorBlock extends FaceAttachedHorizontalDirectionalBlock imp
     }
 
     @Override
-    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
         return false;
-    }
-
-    @Override
-    protected MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 }

@@ -44,7 +44,7 @@ public class DisplayCollectorPonder implements Ponder {
         scene.idle(5);
         scene.world().showIndependentSection(util.select().fromTo(5,1,2,4,1,2), Direction.UP);
         scene.idle(20);
-        scene.overlay().showControls(observer.getCenter(), Pointing.RIGHT, 60).withItem(EGBlocks.DISPLAY_COLLECTOR.asItem().getDefaultInstance()).rightClick();
+        scene.overlay().showControls(observer.getCenter(), Pointing.RIGHT, 60).withItem(EGBlocks.DISPLAY_COLLECTOR.get().asItem().getDefaultInstance()).rightClick();
         scene.idle(6);
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.INPUT, observer, new AABB(observer), 60);
         scene.idle(15);

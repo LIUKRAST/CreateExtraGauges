@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.link;
 
+import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -25,7 +26,7 @@ public class LinkedButtonBlock extends LinkedControlBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (state.getValue(POWERED)) {
             return InteractionResult.CONSUME;
         } else {
@@ -36,17 +37,9 @@ public class LinkedButtonBlock extends LinkedControlBlock {
         }
     }
 
-    @Override
-    protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
-        if (explosion.canTriggerBlocks() && !(Boolean)state.getValue(POWERED)) {
-            this.use(state, level, pos, null);
-        }
-
-        super.onExplosionHit(state, level, pos, explosion, dropConsumer);
-    }
 
     @Override
-    protected void use(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
+    public void use(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
         withBlockEntityDo(level, pos, be -> {
             level.setBlock(pos, state.setValue(POWERED, true), 3);
             level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS);
@@ -57,7 +50,7 @@ public class LinkedButtonBlock extends LinkedControlBlock {
     }
 
     @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         super.tick(state, level, pos, random);
         withBlockEntityDo(level, pos, be -> {
             level.setBlock(pos, state.setValue(POWERED, false), 3);

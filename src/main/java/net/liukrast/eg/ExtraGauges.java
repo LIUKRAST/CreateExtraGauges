@@ -9,14 +9,16 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.data.event.GatherDataEvent;
+import net.minecraftforge.registries.DataPackRegistryEvent;
 
 import java.util.Collections;
 import java.util.List;
@@ -25,7 +27,8 @@ import java.util.List;
 public class ExtraGauges {
     public static final Constants CONSTANTS = Constants.of("extra_gauges");
 
-    public ExtraGauges(IEventBus modEventBus, ModContainer modContainer) {
+    public ExtraGauges() {
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         EGItems.register(modEventBus);
         EGPanels.register(modEventBus);
         EGPanelConnections.register(modEventBus);
@@ -33,14 +36,14 @@ public class ExtraGauges {
         EGBlocks.register(modEventBus);
         EGBlockEntityTypes.register(modEventBus);
         EGDisplayTargets.register(modEventBus);
-        modEventBus.register(this);
-        modEventBus.addListener(DataPackRegistryEvent.NewRegistry.class, event ->
+        modEventBus.addListener(this::gatherData);
+        modEventBus.addListener((DataPackRegistryEvent.NewRegistry event) ->
                 event.dataPackRegistry(ExpressionFunctions.REGISTRY, ExpressionFunctionDefinition.CODEC, ExpressionFunctionDefinition.CODEC));
-        modContainer.registerConfig(ModConfig.Type.SERVER, ExtraGaugesConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ExtraGaugesConfig.SPEC);
         EGPackets.register();
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> EGClient.init(modEventBus));
     }
 
-    @SubscribeEvent
     private void gatherData(GatherDataEvent event) {
         DataGenerator generator = event.getGenerator();
         PackOutput packOutput = generator.getPackOutput();
@@ -50,9 +53,9 @@ public class ExtraGauges {
         generator.addProvider(event.includeClient(), new EGLanguageProvider(packOutput));
         generator.addProvider(event.includeClient(), new EGBlockModelProvider(packOutput, helper));
         generator.addProvider(event.includeClient(), new EGBlockStateProvider(packOutput, helper));
-        generator.addProvider(event.includeServer(), new EGRecipeProvider(packOutput, provider));
+        generator.addProvider(event.includeServer(), new EGRecipeProvider(packOutput));
         generator.addProvider(event.includeServer(), new LootTableProvider(packOutput, Collections.emptySet(), List.of(
                 new LootTableProvider.SubProviderEntry(EGLootTableProvider::new, LootContextParamSets.BLOCK)
-        ), provider));
+        )));
     }
 }

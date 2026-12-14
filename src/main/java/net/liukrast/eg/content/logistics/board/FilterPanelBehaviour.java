@@ -1,5 +1,8 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.minecraftforge.network.NetworkHooks;
+import net.liukrast.deployer.lib.network.codec.StreamCodec;
+import net.liukrast.deployer.lib.network.codec.StreamCodecs;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.factoryBoard.*;
@@ -30,7 +33,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -46,9 +48,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.ArrayList;
@@ -153,7 +155,7 @@ public class FilterPanelBehaviour extends AbstractPanelBehaviour implements Rend
                 if(panel == null) continue;
                 List<ItemStack> arrangement = new ArrayList<>(panel.activeCraftingArrangement);
                 for(int i = 0; i < arrangement.size(); i++) {
-                    if(!ItemStack.isSameItemSameComponents(arrangement.get(i), this.filter.item())) continue;
+                    if(!ItemStack.isSameItemSameTags(arrangement.get(i), this.filter.item())) continue;
                     arrangement.set(i, stack.stack.copyWithCount(arrangement.get(i).getCount()));
                 }
                 panel.activeCraftingArrangement = arrangement;
@@ -193,22 +195,22 @@ public class FilterPanelBehaviour extends AbstractPanelBehaviour implements Rend
     }
 
     @Override
-    public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        nbt.put("Filter", getFilter().saveOptional(registries));
+    public void easyWrite(CompoundTag nbt, boolean clientPacket) {
+        nbt.put("Filter", getFilter().save(new CompoundTag()));
         nbt.putUUID("Freq", network);
-        nbt.put("CurrentItemStack", cachedFilter.item().saveOptional(registries));
+        nbt.put("CurrentItemStack", cachedFilter.item().save(new CompoundTag()));
     }
 
     @Override
-    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+    public void easyWriteSafe(CompoundTag nbt) {
         nbt.putUUID("Freq", network);
-        nbt.put("CurrentItemStack", cachedFilter.item().saveOptional(registries));
+        nbt.put("CurrentItemStack", cachedFilter.item().save(new CompoundTag()));
     }
 
     @Override
-    public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        filter = FilterItemStack.of(registries, nbt.getCompound("Filter"));
-        cachedFilter = FilterItemStack.of(registries, nbt.getCompound("CurrentItemStack"));
+    public void easyRead(CompoundTag nbt, boolean clientPacket) {
+        filter = FilterItemStack.of(nbt.getCompound("Filter"));
+        cachedFilter = FilterItemStack.of(nbt.getCompound("CurrentItemStack"));
     }
 
     @Override
@@ -254,7 +256,7 @@ public class FilterPanelBehaviour extends AbstractPanelBehaviour implements Rend
         } else if (cachedFilter.isEmpty()) {
             if (heldItem.isEmpty()) {
                 if (!client && player instanceof ServerPlayer sp) {
-                    sp.openMenu(this, (buf) -> FactoryPanelPosition.STREAM_CODEC.encode(buf, this.getPanelPosition()));
+                    NetworkHooks.openScreen(sp, this, (buf) -> StreamCodecs.FACTORY_PANEL_POSITION.encode(buf, this.getPanelPosition()));
                 }
 
             } else {
@@ -269,7 +271,7 @@ public class FilterPanelBehaviour extends AbstractPanelBehaviour implements Rend
                 if (cachedFilter.item().getItem() instanceof FilterItem) {
                     if (!player.isCreative() || ItemHelper
                             .extract(new InvWrapper(player.getInventory()),
-                                    stack -> ItemStack.isSameItemSameComponents(stack, cachedFilter.item()), true)
+                                    stack -> ItemStack.isSameItemSameTags(stack, cachedFilter.item()), true)
                             .isEmpty())
                         player.getInventory()
                                 .placeItemBackInInventory(cachedFilter.item().copy());

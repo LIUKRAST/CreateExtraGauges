@@ -16,7 +16,7 @@ public class FactoryPanelDisplayTarget extends DisplayTarget {
         if(!(context.blockEntity() instanceof DisplayCollectorBlockEntity collector)) return;
         List<FactoryPanelPosition> panels = collector.factoryPanelSupport.getLinkedPanels();
         if(panels.isEmpty()) return;
-        collector.setComponent(text.getFirst());
+        collector.setComponent(text.get(0));
         collector.factoryPanelSupport.notifyPanels();
     }
 

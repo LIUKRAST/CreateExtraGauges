@@ -1,6 +1,5 @@
 package net.liukrast.eg.content.logistics.link;
 
-import com.mojang.serialization.MapCodec;
 import net.liukrast.eg.registry.EGBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,17 +18,11 @@ import org.lwjgl.system.NonnullDefault;
 @NonnullDefault
 public class RedstonePortBlock extends PortBlock<RedstonePortBlockEntity> {
 
-    public static final MapCodec<RedstonePortBlock> CODEC = simpleCodec(RedstonePortBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public RedstonePortBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(POWERED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -93,7 +86,7 @@ public class RedstonePortBlock extends PortBlock<RedstonePortBlockEntity> {
     }
 
     @Override
-    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return !state.getValue(OUTPUT) && state.getValue(POWERED) ? 15 : 0;
     }
 
