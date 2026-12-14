@@ -18,6 +18,7 @@ import net.liukrast.deployer.lib.logistics.board.connection.PanelInteractionBuil
 import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
 import net.liukrast.eg.ExtraGaugesConfig;
 import net.liukrast.eg.registry.EGItems;
+import net.liukrast.eg.registry.EGPanelConnections;
 import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.HolderLookup;
@@ -51,7 +52,8 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
     public void addConnections(PanelConnectionBuilder builder) {
         builder.registerBoth(DeployerPanelConnections.STRING.get(), this::currentValue);
         builder.registerBoth(DeployerPanelConnections.NUMBERS.get(), () -> floatValue);
-        builder.registerBoth(DeployerPanelConnections.REDSTONE.get(), () -> isTruthy(currentValue()));
+        builder.registerOutput(DeployerPanelConnections.REDSTONE.get(), () -> isTruthy(currentValue()));
+        builder.registerInput(EGPanelConnections.RESET);
     }
 
     /**
@@ -217,7 +219,7 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
         var ordered = orderedStringInputs();
         List<String> result = ordered == null ? null : ordered.stream().map(ConnectionValue::value).toList();
         List<Float> repeats = getAllValues(DeployerPanelConnections.NUMBERS.get());
-        List<Boolean> disables = getAllValues(DeployerPanelConnections.REDSTONE.get());
+        List<Boolean> disables = getAllValues(EGPanelConnections.RESET.get());
         if(result == null || repeats == null || disables == null) return;
         boolean disabled = disables.stream().anyMatch(b -> b);
         String res = "";
