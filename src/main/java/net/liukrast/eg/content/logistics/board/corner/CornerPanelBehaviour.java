@@ -1,5 +1,7 @@
 package net.liukrast.eg.content.logistics.board.corner;
 
+import net.minecraft.util.Mth;
+import net.createmod.catnip.math.VecHelper;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
@@ -199,13 +201,28 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
         other.role = pairRole;
         other.toward = nearestInPlane(center.subtract(pairCenter), facing);
         other.drawsCable = false;
+        other.panelEntity().redraw = true;
         other.blockEntity.notifyUpdate();
         pair = other.getPanelPosition();
         role = ownRole;
         toward = edge;
         drawsCable = true;
+        panelEntity().redraw = true;
         blockEntity.notifyUpdate();
         return true;
+    }
+
+    private int arrowRotation() {
+        BlockState state = blockEntity.getBlockState();
+        for(int rotation = 0; rotation < 4; rotation++) {
+            double angle = Math.toRadians(rotation * 90);
+            Vec3 arrow = new Vec3(-Math.cos(angle), 0, Math.sin(angle));
+            arrow = VecHelper.rotate(arrow, 180, Direction.Axis.Y);
+            arrow = VecHelper.rotate(arrow, Mth.RAD_TO_DEG * FactoryPanelBlock.getXRot(state) + 90, Direction.Axis.X);
+            arrow = VecHelper.rotate(arrow, Mth.RAD_TO_DEG * FactoryPanelBlock.getYRot(state), Direction.Axis.Y);
+            if(nearest(arrow) == toward) return rotation;
+        }
+        return 0;
     }
 
     private static BlockState panelState(Direction facing, Direction otherFacing) {
@@ -286,6 +303,6 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
 
     @Override
     public PartialModel getModel(FactoryPanelBlock.PanelState panelState, FactoryPanelBlock.PanelType panelType) {
-        return EGPartialModels.CORNER_PANEL;
+        return EGPartialModels.CORNER_PANELS[arrowRotation()];
     }
 }
