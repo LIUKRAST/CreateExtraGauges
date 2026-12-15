@@ -22,6 +22,10 @@ public class EGItems {
     public static final RegistryObject<PanelBlockItem> STRING_GAUGE = REGISTER.register("string_gauge", () -> new PanelBlockItem(EGPanels.STRING::get, new Item.Properties()));
     public static final RegistryObject<PanelBlockItem> EXPRESSION_GAUGE = REGISTER.register("expression_gauge", () -> new PanelBlockItem(EGPanels.EXPRESSION::get, new Item.Properties()));
     public static final RegistryObject<PanelBlockItem> FILTER_GAUGE = REGISTER.register("filter_gauge", () -> new LogisticallyLinkedPanelBlockItem(EGPanels.FILTER::get, new Item.Properties()));
+    public static final RegistryObject<PanelBlockItem> TRANSLATOR_GAUGE = REGISTER.register("translator_gauge", () -> new PanelBlockItem(EGPanels.TRANSLATOR::get, new Item.Properties()));
+    public static final RegistryObject<PanelBlockItem> DIAL_GAUGE = REGISTER.register("dial_gauge", () -> new PanelBlockItem(EGPanels.DIAL::get, new Item.Properties()));
+    public static final RegistryObject<PanelBlockItem> LED_GAUGE = REGISTER.register("led_gauge", () -> new PanelBlockItem(EGPanels.LED::get, new Item.Properties()));
+    public static final RegistryObject<PanelBlockItem> OVERFLOW_GAUGE = REGISTER.register("overflow_gauge", () -> new LogisticallyLinkedPanelBlockItem(EGPanels.OVERFLOW::get, new Item.Properties()));
 
     @ApiStatus.Internal
     public static void register(IEventBus eventBus) {

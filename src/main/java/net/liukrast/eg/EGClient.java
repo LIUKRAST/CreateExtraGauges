@@ -7,6 +7,7 @@ import net.createmod.ponder.foundation.PonderIndex;
 import net.liukrast.deployer.lib.DeployerClient;
 import net.liukrast.deployer.lib.helper.ClientRegisterHelpers;
 import net.liukrast.deployer.lib.logistics.board.screen.OutputSlot;
+import net.liukrast.eg.content.logistics.board.DisplayGaugeRenderer;
 import net.liukrast.eg.content.logistics.board.PassivePanelBehaviour;
 import net.liukrast.eg.content.logistics.board.ShowSourceIdOverlay;
 import net.liukrast.eg.registry.EGBlockEntityTypes;
@@ -28,6 +29,7 @@ public class EGClient {
     private static void fMLClientSetup(FMLClientSetupEvent event) {
         PonderIndex.addPlugin(new ExtraGaugesPonderPlugin());
         ClientRegisterHelpers.registerGaugeSlot(EGPanels.PASSIVE.get(), (a,b) -> new OutputSlot.Item<>(a,b, PassivePanelBehaviour::getFilter));
+        ClientRegisterHelpers.registerPanelRenderer(DisplayGaugeRenderer::render);
         ClientRegisterHelpers.registerSpecialHovering(() -> DeployerClient.SELECTED_CONNECTION != null, new ShowSourceIdOverlay());
     }
 

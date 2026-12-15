@@ -4,6 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.liukrast.deployer.lib.helper.datagen.DeployerLanguageProviderImpl;
 import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.registry.EGBlocks;
+import net.liukrast.eg.registry.EGItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 
@@ -17,7 +18,9 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         addReplaced("itemGroup.%s", "Create: Extra Gauges");
 
         ExtraGauges.CONSTANTS.getElementEntries(BuiltInRegistries.ITEM)
+                .filter(e -> e.getValue() != EGItems.LED_GAUGE.get())
                 .forEach(e -> add(e.getValue().getDescriptionId(), autoName(e.getKey())));
+        add(EGItems.LED_GAUGE.get(), "LED Gauge");
 
         addShiftSummary(EGBlocks.LINKED_LEVER.get().asItem(), "Works like a redstone link but includes a lever. Connects to gauges and sends an update instantly");
         addShiftSummary(EGBlocks.LINKED_BUTTON.get().asItem(), "Works like a redstone link but includes a button. Connects to gauges and sends an update instantly");
@@ -74,6 +77,8 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("expression_gauge.function_index.title", "Function Index");
         add("expression_gauge.function_index.operators", "Operators: + - * / % ^");
         add("expression_gauge.function_index.hint", "Click a function to add it to the expression. Datapacks can add more functions");
+        add("expression_gauge.function.rgb", "Color from red, green and blue (0-255 each), for the LED Gauge");
+        add("expression_gauge.function.hsv", "Color from hue (0-360), saturation and value (0-1), for the LED Gauge");
         add("expression_gauge.function.min", "The smaller of a and b");
         add("expression_gauge.function.max", "The larger of a and b");
         add("expression_gauge.function.clamp", "x limited between lo and hi");
@@ -140,6 +145,32 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("extra_gauges.gui.factory_panel.extend_width", "Extend width (%s)");
         add("extra_gauges.gui.factory_panel.reduce_width", "Reduce width (%s)");
         add("extra_gauges.gui.passive_panel.no_recipe", "Missing recipe");
+
+        add("extra_gauges.gui.range_panel.invert", "Invert output");
+        add("extra_gauges.gui.range_panel.inverted", "Output inverted");
+        add("extra_gauges.gui.translator_panel.min", "Min (0)");
+        add("extra_gauges.gui.translator_panel.max", "Max (15)");
+        add("extra_gauges.gui.translator_panel.status", "Input %s gives %s");
+        add("extra_gauges.gui.dial_panel.min", "Min");
+        add("extra_gauges.gui.dial_panel.max", "Max");
+        add("extra_gauges.gui.dial_panel.status", "Current value: %s");
+        add("extra_gauges.gui.overflow_panel.start", "Start above");
+        add("extra_gauges.gui.overflow_panel.stop", "Stop at");
+        add("extra_gauges.gui.overflow_panel.address", "Send to");
+        add("extra_gauges.gui.overflow_panel.status", "In storage: %s");
+        add("extra_gauges.overflow_panel.no_item", "Click with an item to set it");
+        add("extra_gauges.overflow_panel.draining", "(sending the excess)");
+        add("extra_gauges.gui.led_panel.mode", "Mode");
+        add("extra_gauges.gui.led_panel.mode.on_off", "On / Off");
+        add("extra_gauges.gui.led_panel.mode.states", "States");
+        add("extra_gauges.gui.led_panel.mode.rgb", "RGB");
+        add("extra_gauges.gui.led_panel.mode.hint", "Click or scroll to change the mode");
+        add("extra_gauges.gui.led_panel.on", "On");
+        add("extra_gauges.gui.led_panel.off", "Off");
+        add("extra_gauges.gui.led_panel.states", "%s of %s");
+        add("extra_gauges.gui.led_panel.add_state", "Add a state");
+        add("extra_gauges.gui.led_panel.remove_state", "Remove the last state");
+        add("extra_gauges.gui.led_panel.rgb_hint", "The input number is the color, as 0xRRGGBB. Build it with rgb(r, g, b) or hsv(h, s, v) in an Expression Gauge");
 
         // PASSIVE & EXTENDED
         createPonder(

@@ -1,2 +1,12 @@
+Features
+- Translator Gauge: turns a number into a redstone strength. Set Min and Max in its menu: inputs at or below Min give 0, at or above Max give 15, values in between are spread over 0-15 (with Min 20 and Max 35, an input of 26 gives 6). The output can be inverted. Connect it to a Rose Quartz Port for an analog redstone signal ([#113](https://github.com/LIUKRAST/CreateExtraGauges/issues/113))
+- Dial Gauge: a needle that shows a number between the Min and Max set in its menu
+- LED Gauge: a colored light for control panels, with three modes chosen in its menu ([#62](https://github.com/LIUKRAST/CreateExtraGauges/issues/62)):
+  - On / Off: one color while the input is on, another while it is off
+  - States: a list of up to 8 colors, the input number picks one (0 is the first)
+  - RGB: the input number is the color itself, as 0xRRGGBB
+- New Expression Gauge functions `rgb(r, g, b)` and `hsv(h, s, v)`, to build colors for the LED Gauge
+- Overflow Gauge: the opposite of a Factory Gauge. When the stock of its item goes above Start, it sends the excess to an address until the stock is back at Stop, for example extra cobblestone to a crusher. A redstone signal pauses it. Place a Factory Gauge and an Overflow Gauge on the same item to keep its stock between two values ([#65](https://github.com/LIUKRAST/CreateExtraGauges/issues/65))
+
 Fixes
 - The Filter Gauge switches to another matching item when the current one runs low, also when it feeds several Factory Gauges, such as Deployer setups. Before, it only switched if a single item type could cover every connected gauge at once, so with several gauges it often never switched

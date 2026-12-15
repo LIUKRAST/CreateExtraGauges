@@ -1,0 +1,72 @@
+package net.liukrast.eg.content.logistics.board;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
+import com.simibubi.create.foundation.render.RenderTypes;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.catnip.render.SuperByteBuffer;
+import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.led.LedPanelBehaviour;
+import net.liukrast.eg.registry.EGPartialModels;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+
+public class DisplayGaugeRenderer {
+    public static final float NEEDLE_PIVOT_X = 1.5f / 16;
+    public static final float NEEDLE_PIVOT_Z = 1.5f / 16;
+    public static final float NEEDLE_SWEEP = 90;
+
+    private DisplayGaugeRenderer() {}
+
+    public static void render(AbstractPanelBehaviour behaviour, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+        if(behaviour instanceof LedPanelBehaviour led) renderLed(led, ms, buffer, light, overlay);
+        else if(behaviour instanceof DialPanelBehaviour dial) renderNeedle(dial, partialTicks, ms, buffer, light, overlay);
+    }
+
+    private static SuperByteBuffer onPanel(PartialModel model, FactoryPanelBehaviour behaviour) {
+        BlockState state = behaviour.blockEntity.getBlockState();
+        float xRot = FactoryPanelBlock.getXRot(state) + Mth.PI / 2;
+        float yRot = FactoryPanelBlock.getYRot(state);
+        return CachedBuffers.partial(model, state)
+                .rotateCentered(yRot, Direction.UP)
+                .rotateCentered(xRot, Direction.EAST)
+                .rotateCentered(Mth.PI, Direction.UP)
+                .translate(behaviour.slot.xOffset * .5, 0, behaviour.slot.yOffset * .5);
+    }
+
+    private static void renderLed(LedPanelBehaviour led, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+        int color = led.getColor() & 0xFFFFFF;
+        int r = color >> 16 & 0xFF;
+        int g = color >> 8 & 0xFF;
+        int b = color & 0xFF;
+        boolean lit = color != 0;
+        onPanel(EGPartialModels.LED_LIGHT, led)
+                .color(lit ? r : 40, lit ? g : 40, lit ? b : 40, 255)
+                .light(lit ? LightTexture.FULL_BRIGHT : light)
+                .overlay(overlay)
+                .renderInto(ms, buffer.getBuffer(RenderType.translucent()));
+        if(!lit) return;
+        onPanel(EGPartialModels.LED_LIGHT, led)
+                .color(r * 3 / 4, g * 3 / 4, b * 3 / 4, 255)
+                .light(LightTexture.FULL_BRIGHT)
+                .overlay(overlay)
+                .renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
+    }
+
+    private static void renderNeedle(DialPanelBehaviour dial, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+        float angle = -NEEDLE_SWEEP * dial.needle.getValue(partialTicks);
+        onPanel(EGPartialModels.DIAL_NEEDLE, dial)
+                .translate(NEEDLE_PIVOT_X, 0, NEEDLE_PIVOT_Z)
+                .rotateYDegrees(angle)
+                .translate(-NEEDLE_PIVOT_X, 0, -NEEDLE_PIVOT_Z)
+                .light(light)
+                .overlay(overlay)
+                .renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
+    }
+}
