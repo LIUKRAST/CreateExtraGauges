@@ -253,6 +253,7 @@
   "item.extra_gauges.integer_gauge": "Integer Gauge",
   "item.extra_gauges.led_gauge": "LED Gauge",
   "item.extra_gauges.logic_gauge": "Logic Gauge",
+  "item.extra_gauges.nixie_gauge": "Nixie Gauge",
   "item.extra_gauges.overflow_gauge": "Overflow Gauge",
   "item.extra_gauges.passive_gauge": "Passive Gauge",
   "item.extra_gauges.string_gauge": "String Gauge",

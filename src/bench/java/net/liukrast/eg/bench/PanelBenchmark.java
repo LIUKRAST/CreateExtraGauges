@@ -1,5 +1,8 @@
 package net.liukrast.eg.bench;
 
+import net.liukrast.eg.content.logistics.board.nixie.NixieAxis;
+import net.liukrast.eg.content.logistics.board.nixie.NixieGeometry;
+import net.liukrast.eg.content.logistics.board.nixie.NixiePanelBehaviour;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
@@ -135,6 +138,7 @@ public final class PanelBenchmark {
             case "phase" -> buildPhaseProbe(level);
             case "extrareset" -> buildExtraReset(level);
             case "display" -> buildDisplayGauges(level);
+            case "nixie" -> buildNixieRows(level);
             default -> throw new IllegalArgumentException("Unknown scenario " + SCENARIO);
         }
     }
@@ -558,6 +562,76 @@ public final class PanelBenchmark {
             report.add("  overflow: cobblestone left on network=" + left + " (start 40, stop 10), packager holding a package=" + held
                     + ", gauge label=" + live.getLabel().getString() + (left <= 40 ? " OK" : " MISMATCH"));
         });
+    }
+
+    private static void buildNixieRows(ServerLevel level) {
+        buildNixieRow(level, "floor", new BlockPos(0, Y, 130), AttachFace.FLOOR, Direction.NORTH);
+        buildNixieRow(level, "wall", new BlockPos(0, Y + 4, 140), AttachFace.WALL, Direction.EAST);
+        buildNixieRow(level, "ceiling", new BlockPos(0, Y + 8, 150), AttachFace.CEILING, Direction.SOUTH);
+    }
+
+    private static void buildNixieRow(ServerLevel level, String name, BlockPos start, AttachFace face, Direction facing) {
+        BlockState state = AllBlocks.FACTORY_GAUGE.getDefaultState()
+                .setValue(BlockStateProperties.ATTACH_FACE, face)
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        PanelBlockItem nixieItem = (PanelBlockItem) EGItems.NIXIE_GAUGE.get();
+        List<NixiePanelBehaviour> row = new ArrayList<>();
+        NixieGeometry.Cell cell = new NixieGeometry.Cell(start, FactoryPanelBlock.PanelSlot.TOP_LEFT);
+        for(int i = 0; i < 5; i++) {
+            row.add(placeNixie(level, cell, state, nixieItem));
+            if(i < 4) cell = nextCell(cell, state, NixieAxis.HORIZONTAL);
+        }
+        NixieGeometry.Cell below = nextCell(new NixieGeometry.Cell(start, FactoryPanelBlock.PanelSlot.TOP_LEFT), state, NixieAxis.VERTICAL);
+        NixiePanelBehaviour lone = placeNixie(level, below, state, nixieItem);
+        NixiePanelBehaviour lower = placeNixie(level, nextCell(below, state, NixieAxis.VERTICAL), state, nixieItem);
+
+        BlockPos sourcePos = start.offset(0, 0, -6);
+        if(face != AttachFace.FLOOR) sourcePos = start.below(2);
+        var digits = (ExpressionPanelBehaviour) placeCustomPanel(level, sourcePos, FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get());
+        var seven = (ExpressionPanelBehaviour) placeCustomPanel(level, sourcePos, FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get());
+        digits.setFilter("31415");
+        seven.setFilter("7");
+        row.get(2).addConnection(digits.getPanelPosition());
+        lone.addConnection(seven.getPanelPosition());
+
+        int[] t = {0};
+        List<String> log = new ArrayList<>();
+        preTick.add(() -> {
+            t[0]++;
+            if(t[0] == 60) row.get(1).addConnection(seven.getPanelPosition());
+        });
+        postTick.add(() -> {
+            if(t[0] != 50 && t[0] != 100) return;
+            StringBuilder line = new StringBuilder("t" + t[0] + " row=");
+            for(NixiePanelBehaviour n : row) line.append('[').append(n.getGlyph()).append(']');
+            line.append(" axes=");
+            for(NixiePanelBehaviour n : row) line.append(n.getAxis().name().charAt(0));
+            line.append(" below=").append(lone.getAxis()).append('[').append(lone.getGlyph()).append(']')
+                    .append(" lower=").append(lower.getAxis()).append('[').append(lower.getGlyph()).append(']');
+            log.add(line.toString());
+        });
+        sanityChecks.add(() -> {
+            String expected = "t50 row=[3][1][4][1][5] axes=HHHHH below=VERTICAL[7] lower=VERTICAL[] | t100 row=[7][3][1][4][1] axes=HHHHH below=VERTICAL[7] lower=VERTICAL[]";
+            String got = String.join(" | ", log);
+            report.add("  nixie " + name + ": " + got + (got.equals(expected) ? " OK" : " MISMATCH"));
+        });
+    }
+
+    private static NixiePanelBehaviour placeNixie(ServerLevel level, NixieGeometry.Cell cell, BlockState state, PanelBlockItem item) {
+        if(!(level.getBlockEntity(cell.pos()) instanceof FactoryPanelBlockEntity)) level.setBlock(cell.pos(), state, 3);
+        var be = (FactoryPanelBlockEntity) Objects.requireNonNull(level.getBlockEntity(cell.pos()));
+        item.applyToSlot(be, cell.slot(), NETWORK);
+        return (NixiePanelBehaviour) be.panels.get(cell.slot());
+    }
+
+    private static NixieGeometry.Cell nextCell(NixieGeometry.Cell cell, BlockState state, NixieAxis axis) {
+        net.minecraft.world.phys.Vec3 target = net.minecraft.world.phys.Vec3.atLowerCornerOf(cell.pos())
+                .add(NixieGeometry.point(state, cell.slot(), 1.5 / 16)).add(NixieGeometry.step(state, axis, true));
+        BlockPos pos = BlockPos.containing(target);
+        net.minecraft.world.phys.Vec3 local = target.subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos));
+        for(FactoryPanelBlock.PanelSlot slot : FactoryPanelBlock.PanelSlot.values())
+            if(NixieGeometry.point(state, slot, 1.5 / 16).distanceToSqr(local) < 1e-3) return new NixieGeometry.Cell(pos, slot);
+        throw new IllegalStateException("no slot at " + target);
     }
 
     private static void buildExtraReset(ServerLevel level) {
