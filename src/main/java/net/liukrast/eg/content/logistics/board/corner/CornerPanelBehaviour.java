@@ -45,6 +45,7 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
     private CornerRole role = CornerRole.OUTER;
     private Direction toward = Direction.NORTH;
     private boolean preferSecondEdge;
+    private boolean drawsCable;
 
     public CornerPanelBehaviour(PanelType<?> type, FactoryPanelBlockEntity be, FactoryPanelBlock.PanelSlot slot) {
         super(type, be, slot);
@@ -66,6 +67,10 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
 
     public Direction getToward() {
         return toward;
+    }
+
+    public boolean drawsCable() {
+        return drawsCable;
     }
 
     private FactoryPanelBlockEntity panelEntity() {
@@ -193,10 +198,12 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
         other.pair = getPanelPosition();
         other.role = pairRole;
         other.toward = nearestInPlane(center.subtract(pairCenter), facing);
+        other.drawsCable = false;
         other.blockEntity.notifyUpdate();
         pair = other.getPanelPosition();
         role = ownRole;
         toward = edge;
+        drawsCable = true;
         blockEntity.notifyUpdate();
         return true;
     }
@@ -258,6 +265,7 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
         nbt.putInt("Role", role.ordinal());
         nbt.putInt("Toward", toward.get3DDataValue());
         nbt.putBoolean("SecondEdge", preferSecondEdge);
+        nbt.putBoolean("DrawsCable", drawsCable);
     }
 
     @Override
@@ -268,6 +276,7 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
         role = CornerRole.byId(nbt.getInt("Role"));
         toward = Direction.from3DDataValue(nbt.getInt("Toward"));
         preferSecondEdge = nbt.getBoolean("SecondEdge");
+        drawsCable = nbt.getBoolean("DrawsCable");
     }
 
     @Override

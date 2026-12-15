@@ -41,9 +41,7 @@ public class DisplayGaugeRenderer {
     public static final float NEEDLE_SWEEP = 90;
     public static final float NIXIE_TEXT_HEIGHT = 3f / 16;
     public static final float NIXIE_PIXEL = 0.7f / 16;
-    public static final float CABLE_HEIGHT = 1.5f / 16;
-    public static final float CABLE_TO_EDGE = 4f / 16;
-    public static final float CABLE_PAST_EDGE = 2f / 16;
+    public static final float CABLE_ORIGIN = 8f / 16;
 
     private static final MethodHandle GET_FONT_SET = findGetFontSet();
 
@@ -151,7 +149,7 @@ public class DisplayGaugeRenderer {
     }
 
     private static void renderCorner(CornerPanelBehaviour corner, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
-        if(corner.getPair() == null) return;
+        if(corner.getPair() == null || !corner.drawsCable()) return;
         BlockState state = corner.blockEntity.getBlockState();
         Vec3 center = NixieGeometry.point(state, corner.slot, 0);
         Vec3 along = Vec3.atLowerCornerOf(corner.getToward().getNormal());
@@ -164,24 +162,9 @@ public class DisplayGaugeRenderer {
                 (float) out.x, (float) out.y, (float) out.z, 0,
                 (float) side.x, (float) side.y, (float) side.z, 0,
                 0, 0, 0, 1));
-        CornerRole role = corner.getRole();
-        float length = switch(role) {
-            case OUTER -> CABLE_TO_EDGE + CABLE_PAST_EDGE;
-            case INNER_LOW -> CABLE_TO_EDGE - CABLE_HEIGHT;
-            case INNER_HIGH -> CABLE_TO_EDGE;
-        };
-        cable(corner, state, ms, buffer, light, overlay, 0, CABLE_HEIGHT, 0, length);
-        if(role == CornerRole.INNER_LOW)
-            cable(corner, state, ms, buffer, light, overlay, length, CABLE_HEIGHT, 90, 1 - CABLE_HEIGHT);
-        ms.popPose();
-    }
-
-    private static void cable(CornerPanelBehaviour corner, BlockState state, PoseStack ms, MultiBufferSource buffer, int light, int overlay, float x, float y, float tilt, float length) {
-        ms.pushPose();
-        ms.translate(x, y, 0);
-        ms.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(tilt));
-        ms.scale(length * 16, 1, 1);
-        CachedBuffers.partial(EGPartialModels.CORNER_CABLE, state)
+        ms.translate(-CABLE_ORIGIN, 0, -CABLE_ORIGIN);
+        PartialModel model = corner.getRole() == CornerRole.OUTER ? EGPartialModels.CORNER_CABLE_OUTER : EGPartialModels.CORNER_CABLE_INNER;
+        CachedBuffers.partial(model, state)
                 .light(light)
                 .overlay(overlay)
                 .renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
