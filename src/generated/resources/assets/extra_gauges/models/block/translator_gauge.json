@@ -1,7 +1,0 @@
-{
-  "parent": "deployer:block/template_gauge",
-  "textures": {
-    "particle": "extra_gauges:block/translator_panel",
-    "texture": "extra_gauges:block/translator_panel"
-  }
-}

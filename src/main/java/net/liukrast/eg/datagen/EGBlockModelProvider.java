@@ -23,7 +23,7 @@ public class EGBlockModelProvider extends BlockModelProvider {
         createPanel(this, EGItems.STRING_GAUGE.get());
         createPanel(this, EGItems.EXPRESSION_GAUGE.get());
         createPanel(this, EGItems.FILTER_GAUGE.get());
-        createPanel(this, EGItems.TRANSLATOR_GAUGE.get());
+        createPanel(this, EGItems.THRESHOLD_GAUGE.get());
         createPanel(this, EGItems.DIAL_GAUGE.get());
         createPanel(this, EGItems.LED_GAUGE.get());
         createPanel(this, EGItems.OVERFLOW_GAUGE.get());

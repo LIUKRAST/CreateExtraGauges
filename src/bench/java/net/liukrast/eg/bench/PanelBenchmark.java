@@ -19,7 +19,7 @@ import net.liukrast.eg.content.logistics.board.DialPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.ExpressionPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.FilterPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.OverflowPanelBehaviour;
-import net.liukrast.eg.content.logistics.board.TranslatorPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.ThresholdPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.led.LedMode;
 import net.liukrast.eg.content.logistics.board.led.LedPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.LogicalMode;
@@ -494,23 +494,23 @@ public final class PanelBenchmark {
     private static void buildDisplayGauges(ServerLevel level) {
         PanelBlockItem expressionItem = (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get();
         var number = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.TOP_LEFT, expressionItem);
-        var translator = (TranslatorPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.TRANSLATOR_GAUGE.get());
+        var threshold = (ThresholdPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.THRESHOLD_GAUGE.get());
         var dial = (DialPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.BOTTOM_LEFT, (PanelBlockItem) EGItems.DIAL_GAUGE.get());
         var states = (LedPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.BOTTOM_RIGHT, (PanelBlockItem) EGItems.LED_GAUGE.get());
         var color = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(2, Y, 100), FactoryPanelBlock.PanelSlot.TOP_LEFT, expressionItem);
         var rgb = (LedPanelBehaviour) placeCustomPanel(level, new BlockPos(2, Y, 100), FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.LED_GAUGE.get());
         var onOff = (LedPanelBehaviour) placeCustomPanel(level, new BlockPos(2, Y, 100), FactoryPanelBlock.PanelSlot.BOTTOM_LEFT, (PanelBlockItem) EGItems.LED_GAUGE.get());
 
-        translator.setRange(20, 35, false, "");
+        threshold.setRange(20, 35, false, "");
         dial.setRange(0, 100, false, "");
         states.configure(LedMode.STATES, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
         rgb.configure(LedMode.RGB, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
         onOff.configure(LedMode.ON_OFF, 0x123456, 0, LedPanelBehaviour.DEFAULT_STATES);
 
-        translator.addConnection(number.getPanelPosition());
+        threshold.addConnection(number.getPanelPosition());
         dial.addConnection(number.getPanelPosition());
-        states.addConnection(translator.getPanelPosition());
-        onOff.addConnection(translator.getPanelPosition());
+        states.addConnection(threshold.getPanelPosition());
+        onOff.addConnection(threshold.getPanelPosition());
         rgb.addConnection(color.getPanelPosition());
         number.setFilter("26");
         color.setFilter("rgb(255, 128, 0)");
@@ -521,12 +521,12 @@ public final class PanelBenchmark {
             t[0]++;
             if(t[0] == 40) number.setFilter("10");
             if(t[0] == 80) number.setFilter("50");
-            if(t[0] == 120) translator.setRange(20, 35, true, "");
+            if(t[0] == 120) threshold.setRange(20, 35, true, "");
         });
         postTick.add(() -> {
             if(t[0] != 30 && t[0] != 70 && t[0] != 110 && t[0] != 150) return;
-            log.add("t" + t[0] + " translator=" + translator.getDisplayLinkComponent(false).getString()
-                    + " redstone=" + translator.getConnectionValue(net.liukrast.deployer.lib.registry.DeployerPanelConnections.REDSTONE).orElse(null)
+            log.add("t" + t[0] + " threshold=" + threshold.getDisplayLinkComponent(false).getString()
+                    + " redstone=" + threshold.getConnectionValue(net.liukrast.deployer.lib.registry.DeployerPanelConnections.REDSTONE).orElse(null)
                     + " dial=" + dial.getFraction()
                     + " states=" + states.hex() + " onOff=" + onOff.hex() + " rgb=" + rgb.hex());
         });

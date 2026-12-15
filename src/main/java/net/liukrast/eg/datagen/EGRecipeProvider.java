@@ -31,7 +31,7 @@ public class EGRecipeProvider extends RecipeProvider implements IConditionBuilde
         makeGauge(EGItems.STRING_GAUGE.get(), Items.PAPER, output);
         makeGauge(EGItems.EXPRESSION_GAUGE.get(), EGItems.INT_GAUGE.asItem(), output);
         makeGauge(EGItems.FILTER_GAUGE.get(), AllItems.FILTER.get(), output);
-        makeGauge(EGItems.TRANSLATOR_GAUGE.get(), AllItems.POLISHED_ROSE_QUARTZ.get(), output);
+        makeGauge(EGItems.THRESHOLD_GAUGE.get(), AllItems.POLISHED_ROSE_QUARTZ.get(), output);
         makeGauge(EGItems.DIAL_GAUGE.get(), AllBlocks.SPEEDOMETER.asItem(), output);
         makeGauge(EGItems.LED_GAUGE.get(), Items.GLOWSTONE_DUST, output);
         makeGauge(EGItems.OVERFLOW_GAUGE.get(), AllBlocks.THRESHOLD_SWITCH.asItem(), output);
