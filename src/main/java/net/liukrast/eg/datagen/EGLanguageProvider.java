@@ -148,9 +148,9 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
 
         add("extra_gauges.gui.range_panel.invert", "Invert output");
         add("extra_gauges.gui.range_panel.inverted", "Output inverted");
-        add("extra_gauges.gui.translator_panel.min", "Min (0)");
-        add("extra_gauges.gui.translator_panel.max", "Max (15)");
-        add("extra_gauges.gui.translator_panel.status", "Input %s gives %s");
+        add("extra_gauges.gui.threshold_panel.min", "Min (0)");
+        add("extra_gauges.gui.threshold_panel.max", "Max (15)");
+        add("extra_gauges.gui.threshold_panel.status", "Input %s gives %s");
         add("extra_gauges.gui.dial_panel.min", "Min");
         add("extra_gauges.gui.dial_panel.max", "Max");
         add("extra_gauges.gui.dial_panel.status", "Current value: %s");

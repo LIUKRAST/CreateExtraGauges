@@ -1,5 +1,5 @@
 Features
-- Translator Gauge: turns a number into a redstone strength. Set Min and Max in its menu: inputs at or below Min give 0, at or above Max give 15, values in between are spread over 0-15 (with Min 20 and Max 35, an input of 26 gives 6). The output can be inverted. Connect it to a Rose Quartz Port for an analog redstone signal ([#113](https://github.com/LIUKRAST/CreateExtraGauges/issues/113))
+- Threshold Gauge: turns a number into a graded redstone strength. Set Min and Max in its menu, like the thresholds of a Threshold Switch: inputs at or below Min give 0, at or above Max give 15, values in between are spread over 0-15 (with Min 20 and Max 35, an input of 26 gives 6). The output can be inverted. Connect it to a Rose Quartz Port for an analog redstone signal ([#113](https://github.com/LIUKRAST/CreateExtraGauges/issues/113))
 - Dial Gauge: a needle that shows a number between the Min and Max set in its menu
 - LED Gauge: a colored light for control panels, with three modes chosen in its menu ([#62](https://github.com/LIUKRAST/CreateExtraGauges/issues/62)):
   - On / Off: one color while the input is on, another while it is off

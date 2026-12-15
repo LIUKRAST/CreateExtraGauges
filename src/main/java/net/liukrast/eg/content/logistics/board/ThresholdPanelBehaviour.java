@@ -25,14 +25,14 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.List;
 
-public class TranslatorPanelBehaviour extends AbstractPanelBehaviour implements RangePanel {
+public class ThresholdPanelBehaviour extends AbstractPanelBehaviour implements RangePanel {
     private float min = 0;
     private float max = 15;
     private boolean inverted;
     private float input;
     private int output;
 
-    public TranslatorPanelBehaviour(PanelType<?> type, FactoryPanelBlockEntity be, FactoryPanelBlock.PanelSlot slot) {
+    public ThresholdPanelBehaviour(PanelType<?> type, FactoryPanelBlockEntity be, FactoryPanelBlock.PanelSlot slot) {
         super(type, be, slot);
     }
 
@@ -101,17 +101,17 @@ public class TranslatorPanelBehaviour extends AbstractPanelBehaviour implements 
 
     @Override
     public Component getLowerLabel() {
-        return Component.translatable("extra_gauges.gui.translator_panel.min");
+        return Component.translatable("extra_gauges.gui.threshold_panel.min");
     }
 
     @Override
     public Component getUpperLabel() {
-        return Component.translatable("extra_gauges.gui.translator_panel.max");
+        return Component.translatable("extra_gauges.gui.threshold_panel.max");
     }
 
     @Override
     public Component getRangeStatus() {
-        return Component.translatable("extra_gauges.gui.translator_panel.status", RangePanelScreen.format(input), output);
+        return Component.translatable("extra_gauges.gui.threshold_panel.status", RangePanelScreen.format(input), output);
     }
 
     @Override
@@ -154,12 +154,12 @@ public class TranslatorPanelBehaviour extends AbstractPanelBehaviour implements 
 
     @Override
     public Item getItem() {
-        return EGItems.TRANSLATOR_GAUGE.get();
+        return EGItems.THRESHOLD_GAUGE.get();
     }
 
     @Override
     public PartialModel getModel(FactoryPanelBlock.PanelState panelState, FactoryPanelBlock.PanelType panelType) {
-        return EGPartialModels.TRANSLATOR_PANEL;
+        return EGPartialModels.THRESHOLD_PANEL;
     }
 
     @OnlyIn(Dist.CLIENT)
