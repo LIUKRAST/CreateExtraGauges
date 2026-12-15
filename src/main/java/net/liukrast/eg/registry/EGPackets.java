@@ -14,7 +14,9 @@ public enum EGPackets implements BasePacketPayload.PacketTypeProvider {
     STRING_PANEL_UPDATE(StringPanelUpdatePacket.class, StringPanelUpdatePacket.STREAM_CODEC),
     EXPRESSION_PANEL_UPDATE(ExpressionPanelUpdatePacket.class, ExpressionPanelUpdatePacket.STREAM_CODEC),
     FILTER_PANEL_UPDATE(FilterPanelEjectPacket.class, FilterPanelEjectPacket.STREAM_CODEC),
-    COMPARATOR_ADVANCED_SETUP(ComparatorAdvancedSetupPacket.class, ComparatorAdvancedSetupPacket.STREAM_CODEC);
+    COMPARATOR_ADVANCED_SETUP(ComparatorAdvancedSetupPacket.class, ComparatorAdvancedSetupPacket.STREAM_CODEC),
+    RANGE_PANEL_UPDATE(RangePanelUpdatePacket.class, RangePanelUpdatePacket.STREAM_CODEC),
+    LED_PANEL_UPDATE(LedPanelUpdatePacket.class, LedPanelUpdatePacket.STREAM_CODEC);
 
     private final PacketRegistry.PacketType<?> type;
 

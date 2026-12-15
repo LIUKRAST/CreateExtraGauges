@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.liukrast.eg.ExtraGauges;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Registry;
@@ -179,6 +180,10 @@ public final class ExpressionFunctions {
         }
     }
 
+    private static int channel(double value) {
+        return Mth.clamp((int) Math.round(value), 0, 255);
+    }
+
     private static void builtIn(String name, String signature) {
         BUILT_IN_ENTRIES.add(new Entry(name, signature, Component.translatable("expression_gauge.function." + name)));
     }
@@ -205,6 +210,19 @@ public final class ExpressionFunctions {
         bitwise("shl", 2, "shl(a, n)", (a, b) -> a << b);
         bitwise("shr", 2, "shr(a, n)", (a, b) -> a >> b);
         bitwise("ushr", 2, "ushr(a, n)", (a, b) -> a >>> b);
+
+        register(new Function("rgb", 3) {
+            @Override
+            public double apply(double... args) {
+                return (channel(args[0]) << 16) | (channel(args[1]) << 8) | channel(args[2]);
+            }
+        }, "rgb(r, g, b)", Component.translatable("expression_gauge.function.rgb"));
+        register(new Function("hsv", 3) {
+            @Override
+            public double apply(double... args) {
+                return Mth.hsvToRgb((float) (((args[0] % 360) + 360) % 360 / 360), (float) Mth.clamp(args[1], 0, 1), (float) Mth.clamp(args[2], 0, 1)) & 0xFFFFFF;
+            }
+        }, "hsv(h, s, v)", Component.translatable("expression_gauge.function.hsv"));
 
         builtIn("abs", "abs(x)");
         builtIn("signum", "signum(x)");
