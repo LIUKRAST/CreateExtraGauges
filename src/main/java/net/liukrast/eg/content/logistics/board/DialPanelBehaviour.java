@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.liukrast.eg.content.logistics.board.range.RangeFormat;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -39,7 +40,7 @@ public class DialPanelBehaviour extends AbstractPanelBehaviour implements RangeP
     @Override
     public void addConnections(PanelConnectionBuilder builder) {
         builder.registerInput(DeployerPanelConnections.NUMBERS);
-        builder.registerOutput(DeployerPanelConnections.STRING.get(), () -> RangePanelScreen.format(value));
+        builder.registerOutput(DeployerPanelConnections.STRING.get(), () -> RangeFormat.format(value));
     }
 
     public float getFraction() {
@@ -97,12 +98,12 @@ public class DialPanelBehaviour extends AbstractPanelBehaviour implements RangeP
 
     @Override
     public Component getRangeStatus() {
-        return Component.translatable("extra_gauges.gui.dial_panel.status", RangePanelScreen.format(value));
+        return Component.translatable("extra_gauges.gui.dial_panel.status", RangeFormat.format(value));
     }
 
     @Override
     public MutableComponent getDisplayLinkComponent(boolean shortVersion) {
-        return Component.literal(RangePanelScreen.format(value));
+        return Component.literal(RangeFormat.format(value));
     }
 
     @Override

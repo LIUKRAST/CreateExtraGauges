@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board.nixie;
 
+import net.liukrast.eg.content.logistics.board.range.RangeFormat;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
@@ -9,7 +10,6 @@ import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
 import net.liukrast.deployer.lib.logistics.board.PanelType;
 import net.liukrast.deployer.lib.logistics.board.connection.PanelConnectionBuilder;
 import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
-import net.liukrast.eg.content.logistics.board.range.RangePanelScreen;
 import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.core.HolderLookup;
@@ -79,7 +79,7 @@ public class NixiePanelBehaviour extends AbstractPanelBehaviour {
         List<String> strings = getAllValues(DeployerPanelConnections.STRING.get());
         if(strings != null) strings.forEach(builder::append);
         List<Float> numbers = getAllValues(DeployerPanelConnections.NUMBERS.get());
-        if(numbers != null) numbers.forEach(n -> builder.append(RangePanelScreen.format(n)));
+        if(numbers != null) numbers.forEach(n -> builder.append(RangeFormat.format(n)));
         List<Boolean> redstone = getAllValues(DeployerPanelConnections.REDSTONE.get());
         if(redstone != null) redstone.forEach(b -> builder.append(b ? '1' : '0'));
         return builder.toString();

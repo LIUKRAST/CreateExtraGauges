@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.liukrast.eg.content.logistics.board.range.RangeFormat;
 import com.google.common.collect.Multimap;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.logistics.BigItemStack;
@@ -217,7 +218,7 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
     @Override
     public MutableComponent getDisplayLinkComponent(boolean shortVersion) {
         if(shortVersion) return Component.literal(String.valueOf(stock));
-        return Component.literal(stock + "/" + RangePanelScreen.format(start));
+        return Component.literal(stock + "/" + RangeFormat.format(start));
     }
 
     @Override

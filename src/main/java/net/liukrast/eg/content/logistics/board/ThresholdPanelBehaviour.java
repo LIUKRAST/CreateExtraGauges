@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board;
 
+import net.liukrast.eg.content.logistics.board.range.RangeFormat;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -111,7 +112,7 @@ public class ThresholdPanelBehaviour extends AbstractPanelBehaviour implements R
 
     @Override
     public Component getRangeStatus() {
-        return Component.translatable("extra_gauges.gui.threshold_panel.status", RangePanelScreen.format(input), output);
+        return Component.translatable("extra_gauges.gui.threshold_panel.status", RangeFormat.format(input), output);
     }
 
     @Override
