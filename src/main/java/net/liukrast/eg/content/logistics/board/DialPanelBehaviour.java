@@ -87,13 +87,23 @@ public class DialPanelBehaviour extends AbstractPanelBehaviour implements RangeP
     }
 
     @Override
-    public Component getLowerLabel() {
+    public Component getLowerLabel(boolean inverted) {
         return Component.translatable("extra_gauges.gui.dial_panel.min");
     }
 
     @Override
-    public Component getUpperLabel() {
+    public Component getLowerHint(boolean inverted) {
+        return Component.translatable("extra_gauges.gui.dial_panel.min_hint");
+    }
+
+    @Override
+    public Component getUpperLabel(boolean inverted) {
         return Component.translatable("extra_gauges.gui.dial_panel.max");
+    }
+
+    @Override
+    public Component getUpperHint(boolean inverted) {
+        return Component.translatable("extra_gauges.gui.dial_panel.max_hint");
     }
 
     @Override

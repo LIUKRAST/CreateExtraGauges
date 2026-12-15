@@ -10,9 +10,19 @@ public interface RangePanel {
 
     void setRange(float lower, float upper, boolean inverted, String text);
 
-    Component getLowerLabel();
+    Component getLowerLabel(boolean inverted);
 
-    Component getUpperLabel();
+    Component getUpperLabel(boolean inverted);
+
+    @Nullable
+    default Component getLowerHint(boolean inverted) {
+        return null;
+    }
+
+    @Nullable
+    default Component getUpperHint(boolean inverted) {
+        return null;
+    }
 
     default boolean isInverted() {
         return false;
@@ -28,6 +38,10 @@ public interface RangePanel {
     }
 
     default Component getTextLabel() {
+        return Component.empty();
+    }
+
+    default Component getTextHint() {
         return Component.empty();
     }
 

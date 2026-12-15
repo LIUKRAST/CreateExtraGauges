@@ -179,13 +179,23 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
     }
 
     @Override
-    public Component getLowerLabel() {
+    public Component getLowerLabel(boolean inverted) {
         return Component.translatable("extra_gauges.gui.overflow_panel.stop");
     }
 
     @Override
-    public Component getUpperLabel() {
+    public Component getLowerHint(boolean inverted) {
+        return Component.translatable("extra_gauges.gui.overflow_panel.stop_hint");
+    }
+
+    @Override
+    public Component getUpperLabel(boolean inverted) {
         return Component.translatable("extra_gauges.gui.overflow_panel.start");
+    }
+
+    @Override
+    public Component getUpperHint(boolean inverted) {
+        return Component.translatable("extra_gauges.gui.overflow_panel.start_hint");
     }
 
     @Override
@@ -199,8 +209,8 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
     }
 
     @Override
-    public Component getRangeStatus() {
-        return Component.translatable("extra_gauges.gui.overflow_panel.status", stock);
+    public Component getTextHint() {
+        return Component.translatable("extra_gauges.gui.overflow_panel.address_hint");
     }
 
     @Override
