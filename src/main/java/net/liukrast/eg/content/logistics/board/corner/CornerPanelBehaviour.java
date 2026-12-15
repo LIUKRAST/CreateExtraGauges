@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board.corner;
 
+import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
 import net.minecraft.util.Mth;
 import net.createmod.catnip.math.VecHelper;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
@@ -37,6 +38,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -96,15 +99,31 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
     @Override
     public Set<PanelConnection<?>> getOutputConnections() {
         FactoryPanelBehaviour source = PanelRelay.resolve(this);
-        if(source instanceof ProvidesConnection provider && source != this) return provider.getOutputConnections();
-        return Set.of();
+        if(source == null) return Set.of();
+        if(source != this) return source instanceof ProvidesConnection provider ? provider.getOutputConnections() : Set.of();
+        CornerPanelBehaviour other = pairBehaviour();
+        if(other == null) return Set.of();
+        Set<PanelConnection<?>> out = new LinkedHashSet<>();
+        for(PanelConnection<?> connection : DeployerRegistries.PANEL_CONNECTION) {
+            List<?> values = other.getAllValues(connection);
+            if(values != null && !values.isEmpty()) out.add(connection);
+        }
+        return out;
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public <T> Optional<T> getConnectionValue(PanelConnection<T> connection) {
         FactoryPanelBehaviour source = PanelRelay.resolve(this);
-        if(source instanceof ProvidesConnection provider && source != this) return provider.getConnectionValue(connection);
-        return Optional.empty();
+        if(source == null) return Optional.empty();
+        if(source != this) return source instanceof ProvidesConnection provider ? provider.getConnectionValue(connection) : Optional.empty();
+        CornerPanelBehaviour other = pairBehaviour();
+        if(other == null) return Optional.empty();
+        List<T> values = other.getAllValues(connection);
+        if(values == null || values.isEmpty()) return Optional.empty();
+        if(connection == DeployerPanelConnections.REDSTONE.get())
+            return Optional.of((T) (Boolean) values.stream().anyMatch(Boolean.TRUE::equals));
+        return Optional.ofNullable(values.getFirst());
     }
 
     @Override
