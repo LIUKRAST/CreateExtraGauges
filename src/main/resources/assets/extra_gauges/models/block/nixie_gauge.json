@@ -1,8 +1,9 @@
 {
 	"format_version": "1.9.0",
+	"credit": "Made by LiukRast",
 	"textures": {
-		"texture": "extra_gauges:block/nixie_panel",
-		"particle": "extra_gauges:block/nixie_panel"
+		"particle": "extra_gauges:block/nixie_panel",
+		"texture": "extra_gauges:block/nixie_panel"
 	},
 	"elements": [
 		{

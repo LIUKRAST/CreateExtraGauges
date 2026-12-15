@@ -33,7 +33,7 @@ public class DisplayGaugeRenderer {
     public static final float NEEDLE_PIVOT_X = 1.5f / 16;
     public static final float NEEDLE_PIVOT_Z = 1.5f / 16;
     public static final float NEEDLE_SWEEP = 90;
-    public static final float NIXIE_TEXT_HEIGHT = 2.2f / 16;
+    public static final float NIXIE_TEXT_HEIGHT = 3f / 16;
     public static final float NIXIE_PIXEL = 0.7f / 16;
     public static final float CABLE_HEIGHT = 1.5f / 16;
     public static final float CABLE_TO_EDGE = 4f / 16;
@@ -44,7 +44,7 @@ public class DisplayGaugeRenderer {
     public static void render(AbstractPanelBehaviour behaviour, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
         if(behaviour instanceof LedPanelBehaviour led) renderLed(led, ms, buffer, light, overlay);
         else if(behaviour instanceof DialPanelBehaviour dial) renderNeedle(dial, partialTicks, ms, buffer, light, overlay);
-        else if(behaviour instanceof NixiePanelBehaviour nixie) renderNixie(nixie, ms, buffer);
+        else if(behaviour instanceof NixiePanelBehaviour nixie) renderNixie(nixie, ms, buffer, light, overlay);
         else if(behaviour instanceof CornerPanelBehaviour corner) renderCorner(corner, ms, buffer, light, overlay);
     }
 
@@ -89,7 +89,11 @@ public class DisplayGaugeRenderer {
                 .renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
     }
 
-    private static void renderNixie(NixiePanelBehaviour nixie, PoseStack ms, MultiBufferSource buffer) {
+    private static void renderNixie(NixiePanelBehaviour nixie, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+        onPanel(EGPartialModels.NIXIE_TUBE, nixie)
+                .light(light)
+                .overlay(overlay)
+                .renderInto(ms, buffer.getBuffer(RenderType.translucent()));
         String glyph = nixie.getGlyph();
         if(glyph.isEmpty()) return;
         BlockState state = nixie.blockEntity.getBlockState();
