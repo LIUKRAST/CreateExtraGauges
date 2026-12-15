@@ -147,16 +147,21 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
 
         add("extra_gauges.gui.range_panel.invert", "Invert output");
         add("extra_gauges.gui.range_panel.inverted", "Output inverted");
-        add("extra_gauges.gui.threshold_panel.min", "Min (0)");
-        add("extra_gauges.gui.threshold_panel.max", "Max (15)");
+        add("extra_gauges.gui.threshold_panel.from", "Signal %s from");
+        add("extra_gauges.gui.threshold_panel.up_to", "Signal %s up to");
+        add("extra_gauges.gui.threshold_panel.between", "Inputs in between give a signal in between");
         add("extra_gauges.gui.threshold_panel.status", "Input %s gives %s");
         add("extra_gauges.gui.dial_panel.min", "Min");
         add("extra_gauges.gui.dial_panel.max", "Max");
+        add("extra_gauges.gui.dial_panel.min_hint", "The needle is at the start up to this value");
+        add("extra_gauges.gui.dial_panel.max_hint", "The needle is at the end from this value");
         add("extra_gauges.gui.dial_panel.status", "Current value: %s");
         add("extra_gauges.gui.overflow_panel.start", "Start above");
+        add("extra_gauges.gui.overflow_panel.start_hint", "Starts sending the excess away when the stock goes above this");
         add("extra_gauges.gui.overflow_panel.stop", "Stop at");
+        add("extra_gauges.gui.overflow_panel.stop_hint", "Stops when the stock is down to this");
         add("extra_gauges.gui.overflow_panel.address", "Send to");
-        add("extra_gauges.gui.overflow_panel.status", "In storage: %s");
+        add("extra_gauges.gui.overflow_panel.address_hint", "The address the excess is sent to");
         add("extra_gauges.overflow_panel.no_item", "Click with an item to set it");
         add("extra_gauges.overflow_panel.draining", "(sending the excess)");
         add("extra_gauges.gui.led_panel.mode", "Mode");
