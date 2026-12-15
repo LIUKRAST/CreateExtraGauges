@@ -28,6 +28,7 @@ public class EGCreativeModeTabs {
                     out.accept(EGItems.FILTER_GAUGE.get());
                     out.accept(EGItems.THRESHOLD_GAUGE.get());
                     out.accept(EGItems.DIAL_GAUGE.get());
+                    out.accept(EGItems.NIXIE_GAUGE.get());
                     out.accept(EGItems.LED_GAUGE.get());
                     out.accept(EGItems.OVERFLOW_GAUGE.get());
                     out.accept(EGBlocks.INT_SELECTOR.get());

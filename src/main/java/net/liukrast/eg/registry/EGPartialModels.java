@@ -16,6 +16,7 @@ public class EGPartialModels {
     public static final PartialModel FILTER_PANEL = block("filter_gauge");
     public static final PartialModel THRESHOLD_PANEL = block("threshold_gauge");
     public static final PartialModel DIAL_PANEL = block("dial_gauge");
+    public static final PartialModel NIXIE_PANEL = block("nixie_gauge");
     public static final PartialModel DIAL_NEEDLE = block("dial_gauge_needle");
     public static final PartialModel LED_PANEL = block("led_gauge");
     public static final PartialModel LED_LIGHT = block("led_gauge_light");

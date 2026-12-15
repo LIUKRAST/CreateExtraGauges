@@ -9,6 +9,14 @@ import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.led.LedPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.nixie.NixieGeometry;
+import net.liukrast.eg.content.logistics.board.nixie.NixiePanelBehaviour;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -21,12 +29,17 @@ public class DisplayGaugeRenderer {
     public static final float NEEDLE_PIVOT_X = 1.5f / 16;
     public static final float NEEDLE_PIVOT_Z = 1.5f / 16;
     public static final float NEEDLE_SWEEP = 90;
+    public static final float NIXIE_TEXT_HEIGHT = 2.2f / 16;
+    public static final float NIXIE_PIXEL = 0.7f / 16;
+    public static final int NIXIE_COLOR = 0xFFB050;
+    public static final int NIXIE_GLOW = 0x8A3A08;
 
     private DisplayGaugeRenderer() {}
 
     public static void render(AbstractPanelBehaviour behaviour, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
         if(behaviour instanceof LedPanelBehaviour led) renderLed(led, ms, buffer, light, overlay);
         else if(behaviour instanceof DialPanelBehaviour dial) renderNeedle(dial, partialTicks, ms, buffer, light, overlay);
+        else if(behaviour instanceof NixiePanelBehaviour nixie) renderNixie(nixie, ms, buffer);
     }
 
     private static SuperByteBuffer onPanel(PartialModel model, FactoryPanelBehaviour behaviour) {
@@ -68,5 +81,29 @@ public class DisplayGaugeRenderer {
                 .light(light)
                 .overlay(overlay)
                 .renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
+    }
+
+    private static void renderNixie(NixiePanelBehaviour nixie, PoseStack ms, MultiBufferSource buffer) {
+        String glyph = nixie.getGlyph();
+        if(glyph.isEmpty()) return;
+        BlockState state = nixie.blockEntity.getBlockState();
+        Vec3 center = NixieGeometry.point(state, nixie.slot, NIXIE_TEXT_HEIGHT);
+        Vec3 right = NixieGeometry.right(state).normalize();
+        Vec3 up = NixieGeometry.up(state).normalize();
+        Vec3 out = NixieGeometry.outward(state).normalize();
+        ms.pushPose();
+        ms.translate(center.x, center.y, center.z);
+        ms.mulPose(new Matrix4f(
+                (float) right.x, (float) right.y, (float) right.z, 0,
+                (float) up.x, (float) up.y, (float) up.z, 0,
+                (float) out.x, (float) out.y, (float) out.z, 0,
+                0, 0, 0, 1));
+        ms.scale(NIXIE_PIXEL, -NIXIE_PIXEL, NIXIE_PIXEL);
+        Font font = Minecraft.getInstance().font;
+        FormattedCharSequence text = Component.literal(glyph).getVisualOrderText();
+        float x = -font.width(text) / 2f + 0.5f;
+        float y = -font.lineHeight / 2f + 1;
+        font.drawInBatch8xOutline(text, x, y, NIXIE_COLOR, NIXIE_GLOW, ms.last().pose(), buffer, LightTexture.FULL_BRIGHT);
+        ms.popPose();
     }
 }
