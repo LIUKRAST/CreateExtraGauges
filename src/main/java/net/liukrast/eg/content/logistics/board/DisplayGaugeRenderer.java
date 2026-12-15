@@ -8,6 +8,8 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.corner.CornerPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.corner.CornerRole;
 import net.liukrast.eg.content.logistics.board.led.LedPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.nixie.NixieGeometry;
 import net.liukrast.eg.content.logistics.board.nixie.NixiePanelBehaviour;
@@ -33,6 +35,9 @@ public class DisplayGaugeRenderer {
     public static final float NIXIE_PIXEL = 0.7f / 16;
     public static final int NIXIE_COLOR = 0xFFB050;
     public static final int NIXIE_GLOW = 0x8A3A08;
+    public static final float CABLE_HEIGHT = 1.5f / 16;
+    public static final float CABLE_TO_EDGE = 4f / 16;
+    public static final float CABLE_PAST_EDGE = 2f / 16;
 
     private DisplayGaugeRenderer() {}
 
@@ -40,6 +45,7 @@ public class DisplayGaugeRenderer {
         if(behaviour instanceof LedPanelBehaviour led) renderLed(led, ms, buffer, light, overlay);
         else if(behaviour instanceof DialPanelBehaviour dial) renderNeedle(dial, partialTicks, ms, buffer, light, overlay);
         else if(behaviour instanceof NixiePanelBehaviour nixie) renderNixie(nixie, ms, buffer);
+        else if(behaviour instanceof CornerPanelBehaviour corner) renderCorner(corner, ms, buffer, light, overlay);
     }
 
     private static SuperByteBuffer onPanel(PartialModel model, FactoryPanelBehaviour behaviour) {
@@ -104,6 +110,44 @@ public class DisplayGaugeRenderer {
         float x = -font.width(text) / 2f + 0.5f;
         float y = -font.lineHeight / 2f + 1;
         font.drawInBatch8xOutline(text, x, y, NIXIE_COLOR, NIXIE_GLOW, ms.last().pose(), buffer, LightTexture.FULL_BRIGHT);
+        ms.popPose();
+    }
+
+    private static void renderCorner(CornerPanelBehaviour corner, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+        if(corner.getPair() == null) return;
+        BlockState state = corner.blockEntity.getBlockState();
+        Vec3 center = NixieGeometry.point(state, corner.slot, 0);
+        Vec3 along = Vec3.atLowerCornerOf(corner.getToward().getNormal());
+        Vec3 out = NixieGeometry.outward(state).normalize();
+        Vec3 side = along.cross(out);
+        ms.pushPose();
+        ms.translate(center.x, center.y, center.z);
+        ms.mulPose(new Matrix4f(
+                (float) along.x, (float) along.y, (float) along.z, 0,
+                (float) out.x, (float) out.y, (float) out.z, 0,
+                (float) side.x, (float) side.y, (float) side.z, 0,
+                0, 0, 0, 1));
+        CornerRole role = corner.getRole();
+        float length = switch(role) {
+            case OUTER -> CABLE_TO_EDGE + CABLE_PAST_EDGE;
+            case INNER_LOW -> CABLE_TO_EDGE - CABLE_HEIGHT;
+            case INNER_HIGH -> CABLE_TO_EDGE;
+        };
+        cable(corner, state, ms, buffer, light, overlay, 0, CABLE_HEIGHT, 0, length);
+        if(role == CornerRole.INNER_LOW)
+            cable(corner, state, ms, buffer, light, overlay, length, CABLE_HEIGHT, 90, 1 - CABLE_HEIGHT);
+        ms.popPose();
+    }
+
+    private static void cable(CornerPanelBehaviour corner, BlockState state, PoseStack ms, MultiBufferSource buffer, int light, int overlay, float x, float y, float tilt, float length) {
+        ms.pushPose();
+        ms.translate(x, y, 0);
+        ms.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(tilt));
+        ms.scale(length * 16, 1, 1);
+        CachedBuffers.partial(EGPartialModels.CORNER_CABLE, state)
+                .light(light)
+                .overlay(overlay)
+                .renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
         ms.popPose();
     }
 }

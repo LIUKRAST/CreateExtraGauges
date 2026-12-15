@@ -1,5 +1,6 @@
 package net.liukrast.eg.bench;
 
+import net.liukrast.eg.content.logistics.board.corner.CornerPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.nixie.NixieAxis;
 import net.liukrast.eg.content.logistics.board.nixie.NixieGeometry;
 import net.liukrast.eg.content.logistics.board.nixie.NixiePanelBehaviour;
@@ -10,6 +11,7 @@ import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection;
 import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.content.logistics.packager.PackagerBlock;
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
@@ -139,6 +141,7 @@ public final class PanelBenchmark {
             case "extrareset" -> buildExtraReset(level);
             case "display" -> buildDisplayGauges(level);
             case "nixie" -> buildNixieRows(level);
+            case "corner" -> buildCorners(level);
             default -> throw new IllegalArgumentException("Unknown scenario " + SCENARIO);
         }
     }
@@ -632,6 +635,101 @@ public final class PanelBenchmark {
         for(FactoryPanelBlock.PanelSlot slot : FactoryPanelBlock.PanelSlot.values())
             if(NixieGeometry.point(state, slot, 1.5 / 16).distanceToSqr(local) < 1e-3) return new NixieGeometry.Cell(pos, slot);
         throw new IllegalStateException("no slot at " + target);
+    }
+
+    private static void buildCorners(ServerLevel level) {
+        buildCornerSignal(level, "outer", new BlockPos(60, Y, 118), false);
+        buildCornerSignal(level, "inner", new BlockPos(80, Y, 118), true);
+        buildCornerStock(level, new BlockPos(100, Y, 118));
+    }
+
+    private static CornerPanelBehaviour placeCorner(ServerLevel level, BlockPos support, boolean inner) {
+        for(BlockPos clear : BlockPos.betweenClosed(support.offset(-3, -2, -8), support.offset(3, 4, 8)))
+            level.setBlock(clear, Blocks.AIR.defaultBlockState(), 3);
+        for(BlockPos floor : BlockPos.betweenClosed(support.offset(-3, -3, -8), support.offset(3, -3, 8)))
+            level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(support, Blocks.STONE.defaultBlockState(), 3);
+        BlockPos panelPos = support.above();
+        if(inner) for(Direction d : Direction.Plane.HORIZONTAL) {
+            level.setBlock(panelPos.relative(d), Blocks.STONE.defaultBlockState(), 3);
+            level.setBlock(panelPos.relative(d).above(), Blocks.STONE.defaultBlockState(), 3);
+        }
+        level.setBlock(panelPos, AllBlocks.FACTORY_GAUGE.getDefaultState()
+                .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 3);
+        var be = (FactoryPanelBlockEntity) Objects.requireNonNull(level.getBlockEntity(panelPos));
+        ((PanelBlockItem) EGItems.CORNER_GAUGE.get()).applyToSlot(be, FactoryPanelBlock.PanelSlot.TOP_LEFT, NETWORK);
+        return (CornerPanelBehaviour) be.panels.get(FactoryPanelBlock.PanelSlot.TOP_LEFT);
+    }
+
+    private static void buildCornerSignal(ServerLevel level, String name, BlockPos support, boolean inner) {
+        CornerPanelBehaviour corner = placeCorner(level, support, inner);
+        var number = (ExpressionPanelBehaviour) placeCustomPanel(level, support.offset(0, -2, -6), FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get());
+        number.setFilter("42");
+        corner.addConnection(number.getPanelPosition());
+        FactoryPanelPosition cornerPos = corner.getPanelPosition();
+        DialPanelBehaviour[] dial = {null};
+        int[] t = {0};
+        List<String> log = new ArrayList<>();
+        preTick.add(() -> {
+            t[0]++;
+            if(t[0] == 30) {
+                var live = (CornerPanelBehaviour) FactoryPanelBehaviour.at(level, cornerPos);
+                if(live == null || live.getPair() == null) return;
+                dial[0] = (DialPanelBehaviour) placeCustomPanel(level, live.getPair().pos().offset(0, 0, 6).atY(Y - 2), FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.DIAL_GAUGE.get());
+                dial[0].setRange(0, 100, false, "");
+                dial[0].addConnection(live.getPair());
+            }
+            if(t[0] == 70) number.setFilter("7");
+        });
+        postTick.add(() -> {
+            if(t[0] != 60 && t[0] != 100) return;
+            var live = (CornerPanelBehaviour) FactoryPanelBehaviour.at(level, cornerPos);
+            var pair = live == null || live.getPair() == null ? null : FactoryPanelBehaviour.at(level, live.getPair());
+            String pairInfo = pair instanceof CornerPanelBehaviour other
+                    ? other.getRole() + " " + other.getPanelPosition().pos().subtract(cornerPos.pos()).toShortString() + " " + level.getBlockState(other.getPos()).getValue(FactoryPanelBlock.FACE)
+                    : "none";
+            log.add("t" + t[0] + " own=" + (live == null ? "gone" : live.getRole() + " toward " + live.getToward())
+                    + " pair=" + pairInfo
+                    + " dial=" + (dial[0] == null ? "none" : dial[0].getDisplayLinkComponent(false).getString()));
+        });
+        sanityChecks.add(() -> {
+            String got = String.join(" | ", log);
+            boolean ok = log.size() == 2 && log.get(0).endsWith("dial=42") && log.get(1).endsWith("dial=7");
+            report.add("  corner " + name + ": " + got + (ok ? " OK" : " MISMATCH"));
+        });
+    }
+
+    private static void buildCornerStock(ServerLevel level, BlockPos support) {
+        CornerPanelBehaviour corner = placeCorner(level, support, false);
+        FactoryPanelBehaviour source = placeVanillaPanel(level, support.offset(0, -2, -6), FactoryPanelBlock.PanelSlot.TOP_LEFT);
+        source.setFilter(new ItemStack(Items.COBBLESTONE));
+        FactoryPanelPosition sourcePos = source.getPanelPosition();
+        corner.addConnection(sourcePos);
+        FactoryPanelPosition cornerPos = corner.getPanelPosition();
+        FactoryPanelBehaviour[] target = {null};
+        int[] t = {0};
+        preTick.add(() -> {
+            t[0]++;
+            if(t[0] != 30) return;
+            var live = (CornerPanelBehaviour) FactoryPanelBehaviour.at(level, cornerPos);
+            if(live == null || live.getPair() == null) return;
+            target[0] = placeVanillaPanel(level, live.getPair().pos().offset(0, 0, 6).atY(Y - 2), FactoryPanelBlock.PanelSlot.TOP_LEFT);
+            target[0].setFilter(new ItemStack(Items.STONE));
+            target[0].addConnection(live.getPair());
+        });
+        sanityChecks.add(() -> {
+            if(target[0] == null) {
+                report.add("  corner stock: target not placed MISMATCH");
+                return;
+            }
+            var live = (CornerPanelBehaviour) FactoryPanelBehaviour.at(level, cornerPos);
+            FactoryPanelConnection connection = target[0].targetedBy.values().stream().findFirst().orElse(null);
+            FactoryPanelBehaviour resolved = connection == null ? null : FactoryPanelBehaviour.at(level, connection);
+            boolean ok = resolved != null && resolved.getPanelPosition().equals(sourcePos) && connection.from.equals(live.getPair()) && resolved.getFilter().is(Items.COBBLESTONE);
+            report.add("  corner stock: target reads from " + (resolved == null ? "nothing" : resolved.getPanelPosition().pos().toShortString() + " filter=" + resolved.getFilter().getItem())
+                    + " through " + (connection == null ? "-" : connection.from.pos().toShortString()) + (ok ? " OK" : " MISMATCH"));
+        });
     }
 
     private static void buildExtraReset(ServerLevel level) {
