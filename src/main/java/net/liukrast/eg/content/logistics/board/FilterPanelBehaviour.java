@@ -120,52 +120,48 @@ public class FilterPanelBehaviour extends AbstractPanelBehaviour implements Rend
     }
 
     public void reloadRecipe() {
-        // Check how many items we need
-        int needed = 0;
+        if(cachedFilter.isEmpty())
+            return;
+        int total = 0;
+        int largest = 0;
         for(var panelPos : targeting) {
             var panel = at(getWorld(), panelPos);
             if(panel == null) continue;
             var by = panel.targetedBy.get(this.getPanelPosition());
             if(by == null) continue;
-            needed += by.amount;
-        }
-        // Check if any items match that amount
-        if(cachedFilter.isEmpty()) {
-            return;
+            total += by.amount;
+            largest = Math.max(largest, by.amount);
         }
         InventorySummary summary = getRelevantSummary();
-        if(!filter.isEmpty()) {
-            int levelInStorage;
-            if(blockEntity.isVirtual())
-                levelInStorage = 1;
-            else {
-                levelInStorage = summary.getCountOf(filter.item());
-            }
-
-            if(levelInStorage >= needed) return; // We are good
+        int current = 0;
+        if(!filter.isEmpty() && cachedFilter.test(getWorld(), filter.item())) {
+            current = blockEntity.isVirtual() ? 1 : summary.getCountOf(filter.item());
+            if(current >= total) return;
         }
 
-        for(BigItemStack stack : summary.getStacks()) { //If there is lag, we might want to switch to non-by-count logic, so no sort is involved
+        BigItemStack best = null;
+        for(BigItemStack stack : summary.getStacks()) {
             if(!cachedFilter.test(getWorld(), stack.stack)) continue;
-            if(stack.count < needed) continue;
-            for(var panelPos : targeting) {
-                var panel = at(getWorld(), panelPos);
-                if(panel == null) continue;
-                List<ItemStack> arrangement = new ArrayList<>(panel.activeCraftingArrangement);
-                for(int i = 0; i < arrangement.size(); i++) {
-                    if(!ItemStack.isSameItemSameComponents(arrangement.get(i), this.filter.item())) continue;
-                    arrangement.set(i, stack.stack.copyWithCount(arrangement.get(i).getCount()));
-                }
-                panel.activeCraftingArrangement = arrangement;
-                panel.blockEntity.setChanged();
-                panel.blockEntity.sendData();
-            }
-            this.filter = FilterItemStack.of(stack.stack.copy());
-            blockEntity.setChanged();
-            blockEntity.sendData();
-            return;
+            if(best == null || stack.count > best.count) best = stack;
         }
+        if(best == null || best.count < largest || best.count <= current) return;
+        if(ItemStack.isSameItemSameComponents(best.stack, filter.item())) return;
 
+        for(var panelPos : targeting) {
+            var panel = at(getWorld(), panelPos);
+            if(panel == null) continue;
+            List<ItemStack> arrangement = new ArrayList<>(panel.activeCraftingArrangement);
+            for(int i = 0; i < arrangement.size(); i++) {
+                if(!ItemStack.isSameItemSameComponents(arrangement.get(i), this.filter.item())) continue;
+                arrangement.set(i, best.stack.copyWithCount(arrangement.get(i).getCount()));
+            }
+            panel.activeCraftingArrangement = arrangement;
+            panel.blockEntity.setChanged();
+            panel.blockEntity.sendData();
+        }
+        this.filter = FilterItemStack.of(best.stack.copy());
+        blockEntity.setChanged();
+        blockEntity.sendData();
     }
 
     @ApiStatus.Internal
