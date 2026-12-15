@@ -1,0 +1,80 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made by LiukRast",
+	"textures": {
+		"particle": "extra_gauges:block/nixie_panel",
+		"texture": "extra_gauges:block/nixie_panel"
+	},
+	"render_type": "translucent",
+	"elements": [
+		{
+			"from": [
+				1,
+				2,
+				1
+			],
+			"to": [
+				7,
+				4,
+				7
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					5,
+					2,
+					5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						9,
+						11,
+						15,
+						13
+					],
+					"texture": "#texture"
+				},
+				"east": {
+					"uv": [
+						9,
+						11,
+						15,
+						13
+					],
+					"texture": "#texture"
+				},
+				"south": {
+					"uv": [
+						9,
+						11,
+						15,
+						13
+					],
+					"texture": "#texture"
+				},
+				"west": {
+					"uv": [
+						9,
+						11,
+						15,
+						13
+					],
+					"texture": "#texture"
+				},
+				"up": {
+					"uv": [
+						9,
+						1,
+						15,
+						7
+					],
+					"rotation": 180,
+					"texture": "#texture"
+				}
+			}
+		}
+	]
+}

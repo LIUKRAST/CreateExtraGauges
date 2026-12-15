@@ -19,6 +19,7 @@ public class EGPartialModels {
     public static final PartialModel CORNER_PANEL = block("corner_gauge");
     public static final PartialModel CORNER_CABLE = block("corner_gauge_cable");
     public static final PartialModel NIXIE_PANEL = block("nixie_gauge");
+    public static final PartialModel NIXIE_TUBE = block("nixie_gauge_tube");
     public static final PartialModel DIAL_NEEDLE = block("dial_gauge_needle");
     public static final PartialModel LED_PANEL = block("led_gauge");
     public static final PartialModel LED_LIGHT = block("led_gauge_light");
