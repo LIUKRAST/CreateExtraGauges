@@ -13,12 +13,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Locale;
 
 public class RangePanelScreen<T extends AbstractPanelBehaviour & RangePanel> extends BasicPanelScreen<T> {
-    private static final DecimalFormat FORMAT = new DecimalFormat("0.###", DecimalFormatSymbols.getInstance(Locale.ROOT));
     private static final int ROW_HEIGHT = 24;
     private static final int TEXT_COLOR = 0x3D3C48;
 
@@ -43,7 +39,7 @@ public class RangePanelScreen<T extends AbstractPanelBehaviour & RangePanel> ext
     }
 
     public static String format(float value) {
-        return FORMAT.format(value);
+        return RangeFormat.format(value);
     }
 
     @Override
