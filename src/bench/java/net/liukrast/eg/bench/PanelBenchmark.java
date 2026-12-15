@@ -641,6 +641,7 @@ public final class PanelBenchmark {
         buildCornerSignal(level, "outer", new BlockPos(60, Y, 118), false);
         buildCornerSignal(level, "inner", new BlockPos(80, Y, 118), true);
         buildCornerStock(level, new BlockPos(100, Y, 118));
+        buildCornerLever(level, new BlockPos(120, Y, 118));
     }
 
     private static CornerPanelBehaviour placeCorner(ServerLevel level, BlockPos support, boolean inner) {
@@ -697,6 +698,40 @@ public final class PanelBenchmark {
             String got = String.join(" | ", log);
             boolean ok = log.size() == 2 && log.get(0).endsWith("dial=42") && log.get(1).endsWith("dial=7");
             report.add("  corner " + name + ": " + got + (ok ? " OK" : " MISMATCH"));
+        });
+    }
+
+    private static void buildCornerLever(ServerLevel level, BlockPos support) {
+        CornerPanelBehaviour corner = placeCorner(level, support, false);
+        BlockPos leverPos = support.offset(0, -2, -4);
+        BlockState lever = Blocks.LEVER.defaultBlockState()
+                .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+        level.setBlock(leverPos, lever, 3);
+        corner.addConnection(new FactoryPanelPosition(leverPos, FactoryPanelBlock.PanelSlot.TOP_LEFT));
+        FactoryPanelPosition cornerPos = corner.getPanelPosition();
+        LedPanelBehaviour[] led = {null};
+        int[] t = {0};
+        List<String> log = new ArrayList<>();
+        preTick.add(() -> {
+            t[0]++;
+            if(t[0] == 30) {
+                var live = (CornerPanelBehaviour) FactoryPanelBehaviour.at(level, cornerPos);
+                if(live == null || live.getPair() == null) return;
+                led[0] = (LedPanelBehaviour) placeCustomPanel(level, live.getPair().pos().offset(0, 0, 6).atY(Y - 2), FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.LED_GAUGE.get());
+                led[0].configure(LedMode.ON_OFF, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
+                led[0].addConnection(live.getPair());
+            }
+            if(t[0] == 50) setPowered(level, leverPos, true);
+            if(t[0] == 90) setPowered(level, leverPos, false);
+        });
+        postTick.add(() -> {
+            if(t[0] != 45 && t[0] != 80 && t[0] != 120) return;
+            log.add("t" + t[0] + " led=" + (led[0] == null ? "none" : led[0].hex()));
+        });
+        sanityChecks.add(() -> {
+            boolean ok = log.size() == 3 && log.get(0).endsWith("#000000") && log.get(1).endsWith("#33DD33") && log.get(2).endsWith("#000000");
+            report.add("  corner lever: " + String.join(" | ", log) + (ok ? " OK" : " MISMATCH"));
         });
     }
 
