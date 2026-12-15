@@ -107,11 +107,6 @@ public class DialPanelBehaviour extends AbstractPanelBehaviour implements RangeP
     }
 
     @Override
-    public Component getRangeStatus() {
-        return Component.translatable("extra_gauges.gui.dial_panel.status", RangeFormat.format(value));
-    }
-
-    @Override
     public MutableComponent getDisplayLinkComponent(boolean shortVersion) {
         return Component.literal(RangeFormat.format(value));
     }

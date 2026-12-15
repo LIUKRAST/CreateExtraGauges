@@ -25,15 +25,13 @@ import java.util.List;
 
 public class RangePanelScreen<T extends AbstractPanelBehaviour & RangePanel> extends BasicPanelScreen<T> {
     private static final int ROW_HEIGHT = 24;
-    private static final int TEXT_COLOR = 0x3D3C48;
     private static final int BOX_OFFSET = 38;
     private static final int BOX_WIDTH = 115;
-    private static final int TAG_OFFSET = 16;
+    private static final int TAG_OFFSET = 8;
     private static final int TAG_WIDTH = 160;
     private static final int TAG_HEIGHT = 26;
 
     private final boolean hasText;
-    private final boolean hasStatus;
     private EditBox upperBox;
     private EditBox lowerBox;
     private AddressEditBox textBox;
@@ -45,7 +43,6 @@ public class RangePanelScreen<T extends AbstractPanelBehaviour & RangePanel> ext
     public RangePanelScreen(T behaviour) {
         super(behaviour);
         hasText = behaviour.getText() != null;
-        hasStatus = behaviour.getRangeStatus() != null;
         upperValue = format(behaviour.getUpper());
         lowerValue = format(behaviour.getLower());
         textValue = hasText ? behaviour.getText() : "";
@@ -63,7 +60,7 @@ public class RangePanelScreen<T extends AbstractPanelBehaviour & RangePanel> ext
 
     @Override
     public int getWindowHeight() {
-        return ROW_HEIGHT * (hasText ? 3 : 2) + (hasText ? 4 : 0) + (hasStatus ? 12 : 0) + 6;
+        return ROW_HEIGHT * (hasText ? 3 : 2) + (hasText ? 4 : 0) + 6;
     }
 
     @Override
@@ -120,9 +117,6 @@ public class RangePanelScreen<T extends AbstractPanelBehaviour & RangePanel> ext
         int below = rowY(hasText ? 3 : 2) + (hasText ? 4 : 0);
         if(behaviour.canInvert() && inverted)
             graphics.drawString(font, Component.translatable("extra_gauges.gui.range_panel.inverted"), x + 12, below + 2, 0x9E4A4A, false);
-        Component status = behaviour.getRangeStatus();
-        if(status != null)
-            graphics.drawString(font, status, x + 12, guiTop + windowHeight - 44, TEXT_COLOR, false);
     }
 
     private void renderNumberRow(GuiGraphics graphics, int y, AllIcons icon) {

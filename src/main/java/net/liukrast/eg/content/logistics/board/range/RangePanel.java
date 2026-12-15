@@ -44,9 +44,4 @@ public interface RangePanel {
     default Component getTextHint() {
         return Component.empty();
     }
-
-    @Nullable
-    default Component getRangeStatus() {
-        return null;
-    }
 }

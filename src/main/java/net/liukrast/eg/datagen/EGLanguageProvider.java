@@ -147,15 +147,12 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
 
         add("extra_gauges.gui.range_panel.invert", "Invert output");
         add("extra_gauges.gui.range_panel.inverted", "Output inverted");
-        add("extra_gauges.gui.threshold_panel.from", "Signal %s from");
-        add("extra_gauges.gui.threshold_panel.up_to", "Signal %s up to");
-        add("extra_gauges.gui.threshold_panel.between", "Inputs in between give a signal in between");
-        add("extra_gauges.gui.threshold_panel.status", "Input %s gives %s");
+        add("extra_gauges.gui.threshold_panel.min", "Min");
+        add("extra_gauges.gui.threshold_panel.max", "Max");
         add("extra_gauges.gui.dial_panel.min", "Min");
         add("extra_gauges.gui.dial_panel.max", "Max");
         add("extra_gauges.gui.dial_panel.min_hint", "The needle is at the start up to this value");
         add("extra_gauges.gui.dial_panel.max_hint", "The needle is at the end from this value");
-        add("extra_gauges.gui.dial_panel.status", "Current value: %s");
         add("extra_gauges.gui.overflow_panel.start", "Start above");
         add("extra_gauges.gui.overflow_panel.start_hint", "Starts sending the excess away when the stock goes above this");
         add("extra_gauges.gui.overflow_panel.stop", "Stop at");
