@@ -6,6 +6,7 @@ Features
   - States: a list of up to 8 colors, the input number picks one (0 is the first)
   - RGB: the input number is the color itself, as 0xRRGGBB
 - Nixie Gauge: shows text one character per cell, like Nixie Tubes. Cells placed next to each other join into a row, either horizontal or vertical: a cell that touches a horizontal row from above or below stays on its own. Connect text, numbers or redstone to any cell and the whole row shows it from the first cell
+- Corner Gauge: carries connections around corners. Place it next to an edge of the block it sits on: a twin appears on the other side of the edge, on the side of the block (outer corner) or on the wall above (inner corner), with a cable between them. Connect a gauge to one of the two and connect the other onward: signals and Factory Gauge ingredients pass as if the two gauges were connected directly. Click it with a Wrench to move the twin to the other edge. Breaking either one removes both
 - New Expression Gauge functions `rgb(r, g, b)` and `hsv(h, s, v)`, to build colors for the LED Gauge
 - Overflow Gauge: the opposite of a Factory Gauge. When the stock of its item goes above Start, it sends the excess to an address until the stock is back at Stop, for example extra cobblestone to a crusher. A redstone signal pauses it. Place a Factory Gauge and an Overflow Gauge on the same item to keep its stock between two values ([#65](https://github.com/LIUKRAST/CreateExtraGauges/issues/65))
 

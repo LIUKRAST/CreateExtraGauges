@@ -246,6 +246,7 @@
   "integer_gauge.mode.multiply": "MULTIPLY (Multiplies all inputs)",
   "integer_gauge.mode.subtract": "SUBTRACT (Sums all inputs but gives negative result)",
   "item.extra_gauges.comparator_gauge": "Comparator Gauge",
+  "item.extra_gauges.corner_gauge": "Corner Gauge",
   "item.extra_gauges.counter_gauge": "Counter Gauge",
   "item.extra_gauges.dial_gauge": "Dial Gauge",
   "item.extra_gauges.expression_gauge": "Expression Gauge",

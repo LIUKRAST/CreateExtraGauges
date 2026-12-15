@@ -1,5 +1,6 @@
-// 1.21.1	2026-12-15T20:15:05.483885	Item Models: extra_gauges
+// 1.21.1	2026-12-15T20:37:35.63416	Item Models: extra_gauges
 8aebbe985da0f35134df9d07f46c33f797197405 assets/extra_gauges/models/item/comparator_gauge.json
+19ff73d99c8e12dbd80e83075f98ee16ffddb2f1 assets/extra_gauges/models/item/corner_gauge.json
 d9105706bbd163cc0e32678af7edab0985804571 assets/extra_gauges/models/item/counter_gauge.json
 1cba81a2612a84047cfa1cc832a0500d3e87e6e7 assets/extra_gauges/models/item/dial_gauge.json
 d422f877e280c55202fbdcaa338221e6f6865dd1 assets/extra_gauges/models/item/expression_gauge.json

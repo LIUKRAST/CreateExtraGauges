@@ -1,5 +1,6 @@
 package net.liukrast.eg.registry;
 
+import net.liukrast.eg.content.logistics.board.corner.CornerPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.nixie.NixiePanelBehaviour;
 import net.liukrast.deployer.lib.logistics.board.PanelType;
 import net.liukrast.deployer.lib.registry.DeployerRegistries;
@@ -25,6 +26,7 @@ public class EGPanels {
     public static final RegistryObject<PanelType<ExpressionPanelBehaviour>> EXPRESSION = REGISTER.register("expression", () -> new PanelType<>(ExpressionPanelBehaviour::new, ExpressionPanelBehaviour.class));
     public static final RegistryObject<PanelType<FilterPanelBehaviour>> FILTER = REGISTER.register("filter", () -> new PanelType<>(FilterPanelBehaviour::new, FilterPanelBehaviour.class));
     public static final RegistryObject<PanelType<ThresholdPanelBehaviour>> THRESHOLD = REGISTER.register("threshold", () -> new PanelType<>(ThresholdPanelBehaviour::new, ThresholdPanelBehaviour.class));
+    public static final RegistryObject<PanelType<CornerPanelBehaviour>> CORNER = REGISTER.register("corner", () -> new PanelType<>(CornerPanelBehaviour::new, CornerPanelBehaviour.class));
     public static final RegistryObject<PanelType<NixiePanelBehaviour>> NIXIE = REGISTER.register("nixie", () -> new PanelType<>(NixiePanelBehaviour::new, NixiePanelBehaviour.class));
     public static final RegistryObject<PanelType<DialPanelBehaviour>> DIAL = REGISTER.register("dial", () -> new PanelType<>(DialPanelBehaviour::new, DialPanelBehaviour.class));
     public static final RegistryObject<PanelType<LedPanelBehaviour>> LED = REGISTER.register("led", () -> new PanelType<>(LedPanelBehaviour::new, LedPanelBehaviour.class));
