@@ -1,5 +1,11 @@
 package net.liukrast.eg.content.logistics.board;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.reflect.Method;
+import net.minecraft.client.gui.font.FontSet;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
 import com.simibubi.create.foundation.utility.DyeHelper;
 import net.minecraft.world.item.DyeColor;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -39,7 +45,19 @@ public class DisplayGaugeRenderer {
     public static final float CABLE_TO_EDGE = 4f / 16;
     public static final float CABLE_PAST_EDGE = 2f / 16;
 
+    private static final MethodHandle GET_FONT_SET = findGetFontSet();
+
     private DisplayGaugeRenderer() {}
+
+    private static MethodHandle findGetFontSet() {
+        try {
+            Method method = Font.class.getDeclaredMethod("getFontSet", ResourceLocation.class);
+            method.setAccessible(true);
+            return MethodHandles.lookup().unreflect(method);
+        } catch(ReflectiveOperationException exception) {
+            return null;
+        }
+    }
 
     public static void render(AbstractPanelBehaviour behaviour, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
         if(behaviour instanceof LedPanelBehaviour led) renderLed(led, ms, buffer, light, overlay);
@@ -90,12 +108,15 @@ public class DisplayGaugeRenderer {
     }
 
     private static void renderNixie(NixiePanelBehaviour nixie, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+        String glyph = nixie.getGlyph();
+        if(!glyph.isEmpty()) renderGlyph(nixie, glyph, ms, buffer);
         onPanel(EGPartialModels.NIXIE_TUBE, nixie)
                 .light(light)
                 .overlay(overlay)
                 .renderInto(ms, buffer.getBuffer(RenderType.translucent()));
-        String glyph = nixie.getGlyph();
-        if(glyph.isEmpty()) return;
+    }
+
+    private static void renderGlyph(NixiePanelBehaviour nixie, String glyph, PoseStack ms, MultiBufferSource buffer) {
         BlockState state = nixie.blockEntity.getBlockState();
         Vec3 center = NixieGeometry.point(state, nixie.slot, NIXIE_TEXT_HEIGHT);
         Vec3 right = NixieGeometry.right(state).normalize();
@@ -116,6 +137,17 @@ public class DisplayGaugeRenderer {
         int color = DyeHelper.getDyeColors(DyeColor.ORANGE).getFirst();
         font.drawInBatch(text, x, y, color, false, ms.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         ms.popPose();
+        flushGlyph(font, glyph, buffer);
+    }
+
+    private static void flushGlyph(Font font, String glyph, MultiBufferSource buffer) {
+        if(!(buffer instanceof MultiBufferSource.BufferSource source)) return;
+        try {
+            FontSet fontSet = (FontSet) GET_FONT_SET.invoke(font, Style.DEFAULT_FONT);
+            glyph.codePoints().forEach(codePoint -> source.endBatch(fontSet.getGlyph(codePoint).renderType(Font.DisplayMode.NORMAL)));
+        } catch(Throwable throwable) {
+            source.endBatch();
+        }
     }
 
     private static void renderCorner(CornerPanelBehaviour corner, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
