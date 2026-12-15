@@ -24,6 +24,10 @@ public class EGItemModelProvider extends ItemModelProvider {
         createPanel(this, EGItems.STRING_GAUGE.get());
         createPanel(this, EGItems.EXPRESSION_GAUGE.get());
         createPanel(this, EGItems.FILTER_GAUGE.get());
+        createPanel(this, EGItems.TRANSLATOR_GAUGE.get());
+        createPanel(this, EGItems.DIAL_GAUGE.get());
+        createPanel(this, EGItems.LED_GAUGE.get());
+        createPanel(this, EGItems.OVERFLOW_GAUGE.get());
         withExistingParent("integer_selector", ExtraGauges.CONSTANTS.id("block/integer_selector"));
     }
 }

@@ -15,7 +15,13 @@ import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlock;
 import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import net.liukrast.deployer.lib.logistics.board.PanelBlockItem;
 import net.liukrast.deployer.lib.logistics.board.ScrollOptionPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.DialPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.ExpressionPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.FilterPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.OverflowPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.TranslatorPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.led.LedMode;
+import net.liukrast.eg.content.logistics.board.led.LedPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.LogicalMode;
 import net.liukrast.eg.content.logistics.board.PassivePanelBehaviour;
 import net.liukrast.eg.content.logistics.board.StringPanelBehaviour;
@@ -128,6 +134,7 @@ public final class PanelBenchmark {
             case "barrel" -> buildBarrelRewrite(level);
             case "phase" -> buildPhaseProbe(level);
             case "extrareset" -> buildExtraReset(level);
+            case "display" -> buildDisplayGauges(level);
             default -> throw new IllegalArgumentException("Unknown scenario " + SCENARIO);
         }
     }
@@ -481,6 +488,75 @@ public final class PanelBenchmark {
             int changes = 0;
             for (int i = 1; i < ringSrc.size(); i++) if (ringSrc.get(i) != ringSrc.get(i - 1)) changes++;
             report.add("  ring source changes=" + changes + " over " + ringSrc.size() + " ticks");
+        });
+    }
+
+    private static void buildDisplayGauges(ServerLevel level) {
+        PanelBlockItem expressionItem = (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get();
+        var number = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.TOP_LEFT, expressionItem);
+        var translator = (TranslatorPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.TRANSLATOR_GAUGE.get());
+        var dial = (DialPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.BOTTOM_LEFT, (PanelBlockItem) EGItems.DIAL_GAUGE.get());
+        var states = (LedPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.BOTTOM_RIGHT, (PanelBlockItem) EGItems.LED_GAUGE.get());
+        var color = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(2, Y, 100), FactoryPanelBlock.PanelSlot.TOP_LEFT, expressionItem);
+        var rgb = (LedPanelBehaviour) placeCustomPanel(level, new BlockPos(2, Y, 100), FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.LED_GAUGE.get());
+        var onOff = (LedPanelBehaviour) placeCustomPanel(level, new BlockPos(2, Y, 100), FactoryPanelBlock.PanelSlot.BOTTOM_LEFT, (PanelBlockItem) EGItems.LED_GAUGE.get());
+
+        translator.setRange(20, 35, false, "");
+        dial.setRange(0, 100, false, "");
+        states.configure(LedMode.STATES, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
+        rgb.configure(LedMode.RGB, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
+        onOff.configure(LedMode.ON_OFF, 0x123456, 0, LedPanelBehaviour.DEFAULT_STATES);
+
+        translator.addConnection(number.getPanelPosition());
+        dial.addConnection(number.getPanelPosition());
+        states.addConnection(translator.getPanelPosition());
+        onOff.addConnection(translator.getPanelPosition());
+        rgb.addConnection(color.getPanelPosition());
+        number.setFilter("26");
+        color.setFilter("rgb(255, 128, 0)");
+
+        int[] t = {0};
+        List<String> log = new ArrayList<>();
+        preTick.add(() -> {
+            t[0]++;
+            if(t[0] == 40) number.setFilter("10");
+            if(t[0] == 80) number.setFilter("50");
+            if(t[0] == 120) translator.setRange(20, 35, true, "");
+        });
+        postTick.add(() -> {
+            if(t[0] != 30 && t[0] != 70 && t[0] != 110 && t[0] != 150) return;
+            log.add("t" + t[0] + " translator=" + translator.getDisplayLinkComponent(false).getString()
+                    + " redstone=" + translator.getConnectionValue(net.liukrast.deployer.lib.registry.DeployerPanelConnections.REDSTONE).orElse(null)
+                    + " dial=" + dial.getFraction()
+                    + " states=" + states.hex() + " onOff=" + onOff.hex() + " rgb=" + rgb.hex());
+        });
+        sanityChecks.add(() -> report.add("  display: " + String.join(" | ", log)));
+
+        BlockPos chestPos = new BlockPos(0, Y, 110);
+        level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 3);
+        if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
+            chest.setItem(0, new ItemStack(Items.COBBLESTONE, 64));
+            chest.setItem(1, new ItemStack(Items.COBBLESTONE, 64));
+        }
+        BlockPos packagerPos = chestPos.above();
+        level.setBlock(packagerPos, AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP), 3);
+        BlockPos linkPos = packagerPos.east();
+        level.setBlock(linkPos, AllBlocks.STOCK_LINK.getDefaultState()
+                .setValue(PackagerLinkBlock.FACE, AttachFace.WALL)
+                .setValue(PackagerLinkBlock.FACING, Direction.EAST), 3);
+        if (level.getBlockEntity(linkPos) instanceof PackagerLinkBlockEntity link)
+            link.behaviour.freqId = NETWORK;
+
+        var overflow = (OverflowPanelBehaviour) placeCustomPanel(level, new BlockPos(4, Y, 110), FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.OVERFLOW_GAUGE.get());
+        overflow.setItem(new ItemStack(Items.COBBLESTONE));
+        overflow.setRange(10, 40, false, "bench");
+        FactoryPanelPosition overflowPos = overflow.getPanelPosition();
+        sanityChecks.add(() -> {
+            var live = (OverflowPanelBehaviour) FactoryPanelBehaviour.at(level, overflowPos);
+            int left = LogisticsManager.getSummaryOfNetwork(NETWORK, true).getCountOf(new ItemStack(Items.COBBLESTONE));
+            boolean held = level.getBlockEntity(packagerPos) instanceof PackagerBlockEntity packager && !packager.heldBox.isEmpty();
+            report.add("  overflow: cobblestone left on network=" + left + " (start 40, stop 10), packager holding a package=" + held
+                    + ", gauge label=" + live.getLabel().getString() + (left <= 40 ? " OK" : " MISMATCH"));
         });
     }
 

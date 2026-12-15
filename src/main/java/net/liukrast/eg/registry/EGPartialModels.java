@@ -14,6 +14,12 @@ public class EGPartialModels {
     public static final PartialModel STRING_PANEL = block("string_gauge");
     public static final PartialModel EXPRESSION_PANEL = block("expression_gauge");
     public static final PartialModel FILTER_PANEL = block("filter_gauge");
+    public static final PartialModel TRANSLATOR_PANEL = block("translator_gauge");
+    public static final PartialModel DIAL_PANEL = block("dial_gauge");
+    public static final PartialModel DIAL_NEEDLE = block("dial_gauge_needle");
+    public static final PartialModel LED_PANEL = block("led_gauge");
+    public static final PartialModel LED_LIGHT = block("led_gauge_light");
+    public static final PartialModel OVERFLOW_PANEL = block("overflow_gauge");
 
     private static PartialModel block(String path) {
         return PartialModel.of(ExtraGauges.CONSTANTS.id("block/" + path));
