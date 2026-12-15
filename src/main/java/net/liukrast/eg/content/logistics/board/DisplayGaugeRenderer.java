@@ -1,5 +1,7 @@
 package net.liukrast.eg.content.logistics.board;
 
+import com.simibubi.create.foundation.utility.DyeHelper;
+import net.minecraft.world.item.DyeColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
@@ -33,8 +35,6 @@ public class DisplayGaugeRenderer {
     public static final float NEEDLE_SWEEP = 90;
     public static final float NIXIE_TEXT_HEIGHT = 2.2f / 16;
     public static final float NIXIE_PIXEL = 0.7f / 16;
-    public static final int NIXIE_COLOR = 0xFFB050;
-    public static final int NIXIE_GLOW = 0x8A3A08;
     public static final float CABLE_HEIGHT = 1.5f / 16;
     public static final float CABLE_TO_EDGE = 4f / 16;
     public static final float CABLE_PAST_EDGE = 2f / 16;
@@ -109,7 +109,8 @@ public class DisplayGaugeRenderer {
         FormattedCharSequence text = Component.literal(glyph).getVisualOrderText();
         float x = -font.width(text) / 2f + 0.5f;
         float y = -font.lineHeight / 2f + 1;
-        font.drawInBatch8xOutline(text, x, y, NIXIE_COLOR, NIXIE_GLOW, ms.last().pose(), buffer, LightTexture.FULL_BRIGHT);
+        int color = DyeHelper.getDyeColors(DyeColor.ORANGE).getFirst();
+        font.drawInBatch(text, x, y, color, false, ms.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         ms.popPose();
     }
 
