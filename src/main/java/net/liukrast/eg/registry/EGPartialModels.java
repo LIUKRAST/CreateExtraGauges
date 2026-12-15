@@ -17,7 +17,8 @@ public class EGPartialModels {
     public static final PartialModel THRESHOLD_PANEL = block("threshold_gauge");
     public static final PartialModel DIAL_PANEL = block("dial_gauge");
     public static final PartialModel CORNER_PANEL = block("corner_gauge");
-    public static final PartialModel CORNER_CABLE = block("corner_gauge_cable");
+    public static final PartialModel CORNER_CABLE_OUTER = block("corner_gauge_cable_outer");
+    public static final PartialModel CORNER_CABLE_INNER = block("corner_gauge_cable_inner");
     public static final PartialModel NIXIE_PANEL = block("nixie_gauge");
     public static final PartialModel NIXIE_TUBE = block("nixie_gauge_tube");
     public static final PartialModel DIAL_NEEDLE = block("dial_gauge_needle");
