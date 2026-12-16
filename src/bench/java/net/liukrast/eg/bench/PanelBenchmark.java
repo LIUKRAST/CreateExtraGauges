@@ -143,6 +143,7 @@ public final class PanelBenchmark {
             case "display" -> buildDisplayGauges(level);
             case "nixie" -> buildNixieRows(level);
             case "corner" -> buildCorners(level);
+            case "kinetic" -> buildKineticControl(level);
             case "ponder" -> PonderSchematics.schedule(level, preTick, report);
             default -> throw new IllegalArgumentException("Unknown scenario " + SCENARIO);
         }
@@ -567,6 +568,67 @@ public final class PanelBenchmark {
             report.add("  overflow: cobblestone left on network=" + left + " (start 40, stop 10), packager holding a package=" + held
                     + ", gauge label=" + live.getLabel().getString() + (left <= 40 ? " OK" : " MISMATCH"));
         });
+    }
+
+    private static void buildKineticControl(ServerLevel level) {
+        for(int x = 18; x <= 26; x++)
+            for(int z = 18; z <= 30; z++)
+                for(int y = Y; y <= Y + 2; y++)
+                    level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+
+        BlockPos motorPos = new BlockPos(19, Y, 20);
+        BlockPos gearshiftPos = motorPos.east();
+        BlockPos shaftPos = gearshiftPos.east();
+        level.setBlock(gearshiftPos, AllBlocks.SEQUENCED_GEARSHIFT.getDefaultState().setValue(com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlock.VERTICAL, false)
+                .setValue(com.simibubi.create.content.kinetics.base.HorizontalAxisKineticBlock.HORIZONTAL_AXIS, Direction.Axis.X), 3);
+        level.setBlock(shaftPos, AllBlocks.SHAFT.getDefaultState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
+        BlockPos controlShaft = new BlockPos(20, Y, 26);
+        BlockPos controlGearshift = new BlockPos(20, Y, 28);
+        level.setBlock(controlShaft.west(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING, Direction.EAST), 3);
+        level.setBlock(controlShaft, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
+        level.setBlock(controlGearshift, AllBlocks.SEQUENCED_GEARSHIFT.getDefaultState().setValue(com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlock.VERTICAL, false)
+                .setValue(com.simibubi.create.content.kinetics.base.HorizontalAxisKineticBlock.HORIZONTAL_AXIS, Direction.Axis.X), 3);
+        BlockPos controllerPos = new BlockPos(24, Y, 20);
+        level.setBlock(controllerPos, AllBlocks.ROTATION_SPEED_CONTROLLER.getDefaultState(), 3);
+
+        PanelBlockItem expressionItem = (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get();
+        var angle = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(20, Y, 23), FactoryPanelBlock.PanelSlot.TOP_LEFT, expressionItem);
+        var speed = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(24, Y, 23), FactoryPanelBlock.PanelSlot.TOP_LEFT, expressionItem);
+        angle.setFilter("0");
+        speed.setFilter("0");
+        angle.addConnection(new FactoryPanelPosition(gearshiftPos, FactoryPanelBlock.PanelSlot.TOP_LEFT));
+        speed.addConnection(new FactoryPanelPosition(controllerPos, FactoryPanelBlock.PanelSlot.TOP_LEFT));
+
+        int[] t = {0};
+        List<String> log = new ArrayList<>();
+        preTick.add(() -> {
+            t[0]++;
+            if(t[0] == 5) {
+                level.setBlock(motorPos, AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                        .setValue(com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING, Direction.EAST), 3);
+                level.setBlock(controlGearshift.west(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                        .setValue(com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING, Direction.EAST), 3);
+            }
+            if(t[0] == 20) { angle.setFilter("90"); speed.setFilter("64"); }
+            if(t[0] == 80) { angle.setFilter("45"); speed.setFilter("-9999"); }
+            if(t[0] == 140) angle.setFilter("405");
+        });
+        postTick.add(() -> {
+            if(t[0] > 260) return;
+            var gearshift = (com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity) level.getBlockEntity(gearshiftPos);
+            var shaft = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(shaftPos);
+            var controller = (com.simibubi.create.content.kinetics.speedController.SpeedControllerBlockEntity) level.getBlockEntity(controllerPos);
+            if(gearshift == null || shaft == null || controller == null) return;
+            var motor = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(motorPos);
+            var cs = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(controlShaft);
+            var cg = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(controlGearshift);
+            String line = "controlGearshift=" + (cg == null ? "none" : cg.getSpeed()) + " motor=" + (motor == null ? "none" : motor.getSpeed()) + " idle=" + gearshift.isIdle() + " in=" + gearshift.getSpeed() + " state=" + gearshift.getBlockState().getValue(com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlock.STATE) + " shaft=" + shaft.getSpeed() + " controller=" + controller.targetSpeed.getValue()
+                    + " angle=" + gearshift.saveWithoutMetadata(level.registryAccess()).getInt("extra_gauges$angle");
+            if(log.isEmpty() || !log.getLast().endsWith(line)) log.add("t" + t[0] + " " + line);
+        });
+        sanityChecks.add(() -> report.add("  kinetic: " + String.join(" | ", log)));
     }
 
     private static void buildNixieRows(ServerLevel level) {

@@ -9,6 +9,9 @@ Features
 - New Expression Gauge functions `rgb(r, g, b)` and `hsv(h, s, v)`, to build colors for the LED Gauge
 - New Expression Gauge function `signal(x, min, max)`: turns a number into a redstone strength, 0 at or below min, 15 at or above max, values in between spread over 0-15 (`signal(a, 20, 35)` gives 6 for an input of 26). Swap min and max to invert it. Connect the gauge to a Rose Quartz Port for an analog redstone signal ([#113](https://github.com/LIUKRAST/CreateExtraGauges/issues/113))
 - Overflow Gauge: the opposite of a Factory Gauge. When the stock of its item goes above Start, it sends the excess to an address until the stock is back at Stop, for example extra cobblestone to a crusher. A redstone signal pauses it. Place a Factory Gauge and an Overflow Gauge on the same item to keep its stock between two values ([#65](https://github.com/LIUKRAST/CreateExtraGauges/issues/65))
+- Gauges can control Rotation Speed Controllers and Sequenced Gearshifts. Connect a number to them like to a Redstone Link ([#85](https://github.com/LIUKRAST/CreateExtraGauges/issues/85)):
+  - Rotation Speed Controller: the number is the target speed, within the server's speed limit
+  - Sequenced Gearshift: the number is a target angle in degrees. When it changes, the gearshift turns by the difference, forward or back (90 then 45 turns 90° forward, then 45° back). While a gauge is connected, its own program and redstone input are ignored
 
 Fixes
 - The Filter Gauge switches to another matching item when the current one runs low, also when it feeds several Factory Gauges, such as Deployer setups. Before, it only switched if a single item type could cover every connected gauge at once, so with several gauges it often never switched
