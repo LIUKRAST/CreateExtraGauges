@@ -2,13 +2,11 @@ package net.liukrast.eg.content.ponder.scenes.highLogistics;
 
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
-import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.foundation.instruction.RotateSceneInstruction;
 import net.liukrast.deployer.lib.helper.ponder.Ponder;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
@@ -63,7 +61,7 @@ public class NixieGaugePonder implements Ponder {
         displayText(scene, source, Direction.EAST, 70, true);
         addPanelConnection(scene, row.getFirst(), source);
         scene.idle(30);
-        scene.overlay().showControls(source.pos().getCenter().add(0, 0.5, 0), Pointing.DOWN, 40).showing(createComponent(Component.literal("CREATE")));
+        showValue(scene, getGaugeWorldCenter(source, Direction.EAST), 50);
         scene.idle(10);
         String word = "CREATE";
         for(int i = 0; i < row.size(); i++) {

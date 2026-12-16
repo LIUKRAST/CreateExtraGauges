@@ -69,9 +69,9 @@ public class OverflowGaugePonder implements Ponder {
         scene.idle(40);
         scene.overlay().showControls(gauge.pos().getCenter().add(0, 0.5, 0), Pointing.DOWN, 30).showing(createComponent(Component.literal("32")));
         scene.idle(40);
-        scene.overlay().showControls(gauge.pos().getCenter().add(0, 0.5, 0), Pointing.DOWN, 30).showing(createComponent(Component.literal("Storage")));
-        modifySlot(scene, gauge, tag -> tag.putString("Address", "Storage"));
-        scene.idle(40);
+        showValue(scene, getGaugeWorldCenter(gauge, Direction.EAST), 50);
+        modifySlot(scene, gauge, tag -> tag.putString("Address", "Trash"));
+        scene.idle(60);
 
         scene.addKeyframe();
         scene.overlay().showControls(barrel.getCenter().add(0, 0.5, 0), Pointing.DOWN, 40).withItem(cobble.copyWithCount(40));
@@ -82,7 +82,7 @@ public class OverflowGaugePonder implements Ponder {
         scene.idle(10);
 
         ItemStack box = PackageStyles.getDefaultBox().copy();
-        PackageItem.addAddress(box, "Storage");
+        PackageItem.addAddress(box, "Trash");
         for(int stock = 72; stock >= 32; stock -= 8) {
             int left = stock;
             scene.world().modifyBlockEntity(packager, PackagerBlockEntity.class, be -> {

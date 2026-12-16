@@ -27,10 +27,10 @@ import java.util.Locale;
 
 public class LedPanelBehaviour extends AbstractPanelBehaviour {
     public static final int MAX_STATES = 8;
-    public static final int[] DEFAULT_STATES = {0x000000, 0x33DD33, 0xFFAA00, 0xFF2222};
+    public static final int[] DEFAULT_STATES = {0x000000, 0x00AA00, 0xFFAA00, 0xAA0000};
 
     private LedMode mode = LedMode.ON_OFF;
-    private int onColor = 0x33DD33;
+    private int onColor = 0x00AA00;
     private int offColor = 0x000000;
     private int[] states = DEFAULT_STATES.clone();
     private float input;
@@ -133,7 +133,7 @@ public class LedPanelBehaviour extends AbstractPanelBehaviour {
     @Override
     public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
         mode = LedMode.byId(nbt.getInt("Mode"));
-        onColor = nbt.contains("OnColor") ? nbt.getInt("OnColor") : 0x33DD33;
+        onColor = nbt.contains("OnColor") ? nbt.getInt("OnColor") : 0x00AA00;
         offColor = nbt.getInt("OffColor");
         states = nbt.contains("States") ? nbt.getIntArray("States") : DEFAULT_STATES.clone();
         if(states.length == 0) states = new int[]{0};
