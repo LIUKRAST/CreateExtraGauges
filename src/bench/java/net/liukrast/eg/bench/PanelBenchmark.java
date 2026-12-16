@@ -34,6 +34,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -144,6 +145,7 @@ public final class PanelBenchmark {
             case "nixie" -> buildNixieRows(level);
             case "corner" -> buildCorners(level);
             case "kinetic" -> buildKineticControl(level);
+            case "names" -> buildNames(level);
             case "ponder" -> PonderSchematics.schedule(level, preTick, report);
             default -> throw new IllegalArgumentException("Unknown scenario " + SCENARIO);
         }
@@ -629,6 +631,31 @@ public final class PanelBenchmark {
             if(log.isEmpty() || !log.getLast().endsWith(line)) log.add("t" + t[0] + " " + line);
         });
         sanityChecks.add(() -> report.add("  kinetic: " + String.join(" | ", log)));
+    }
+
+    private static void buildNames(ServerLevel level) {
+        PanelBlockItem expressionItem = (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get();
+        var source = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(30, Y, 30), FactoryPanelBlock.PanelSlot.TOP_LEFT, expressionItem);
+        var target = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(30, Y, 30), FactoryPanelBlock.PanelSlot.TOP_RIGHT, expressionItem);
+        source.setFilter("7");
+        target.setFilter("a * 2");
+        target.addConnection(source.getPanelPosition());
+        source.setCustomName("  Engine throttle with a very long name that goes on  ");
+        sanityChecks.add(() -> {
+            CompoundTag tag = new CompoundTag();
+            source.write(tag, level.registryAccess(), false);
+            source.setCustomName("");
+            source.read(tag, level.registryAccess(), false);
+            CompoundTag safe = new CompoundTag();
+            source.writeSafe(safe, level.registryAccess());
+            String name = source.getCustomName();
+            List<MutableComponent> tip = new ArrayList<>();
+            target.addHoverInformation(tip);
+            report.add("  names: name='" + name + "' length=" + name.length() + " panelName=" + source.getPanelName().getString()
+                    + " safeHasName=" + safe.toString().contains("CustomName") + " hover=" + tip.stream().map(MutableComponent::getString).toList()
+                    + " target=" + target.getDisplayLinkComponent(false).getString()
+                    + (name.equals("Engine throttle with a very long") ? " OK" : " MISMATCH"));
+        });
     }
 
     private static void buildNixieRows(ServerLevel level) {
