@@ -1,6 +1,5 @@
 package net.liukrast.eg.content.logistics.board;
 
-import net.minecraft.ChatFormatting;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection;
@@ -202,6 +201,6 @@ public class ExpressionPanelBehaviour extends AbstractPanelBehaviour {
     public void addHoverInformation(List<MutableComponent> tooltip) {
         String expression = getExpression();
         if(expression == null || expression.isBlank()) return;
-        tooltip.add(Component.literal(expression.length() > 40 ? expression.substring(0, 40) + "…" : expression).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal(expression.length() > 40 ? expression.substring(0, 40) + "…" : expression));
     }
 }

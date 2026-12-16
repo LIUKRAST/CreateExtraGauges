@@ -8,6 +8,7 @@ public class EGPartialModels {
     private EGPartialModels() {}
     public static final PartialModel LOGIC_PANEL = block("logic_gauge");
     public static final PartialModel INT_PANEL = block("integer_gauge");
+    public static final PartialModel INT_PANEL_KINETIC = block("integer_gauge_kinetic");
     public static final PartialModel COMPARATOR_PANEL = block("comparator_gauge");
     public static final PartialModel COUNTER_PANEL = block("counter_gauge");
     public static final PartialModel PASSIVE_PANEL = block("passive_gauge");

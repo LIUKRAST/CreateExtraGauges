@@ -21,7 +21,6 @@
 	"PackageRepackageHelperMixin",
 	"SequencedGearshiftBlockEntityMixin",
 	"ServerboundConfigPacketMixin",
-	"SpeedControllerBlockEntityMixin",
     "ValueSettingsClientMixin",
     "ValueSettingsInputHandlerMixin"
   ],

@@ -1,6 +1,5 @@
 package net.liukrast.eg.content.logistics.board;
 
-import net.minecraft.ChatFormatting;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.Comparator;
@@ -297,6 +296,6 @@ public class StringPanelBehaviour extends AbstractPanelBehaviour {
     @Override
     public void addHoverInformation(List<MutableComponent> tooltip) {
         if(value == null || value.isEmpty()) return;
-        tooltip.add(Component.literal("\"" + (value.length() > 40 ? value.substring(0, 40) + "…" : value) + "\"").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("\"" + (value.length() > 40 ? value.substring(0, 40) + "…" : value) + "\""));
     }
 }
