@@ -141,6 +141,7 @@ public final class PanelBenchmark {
             case "display" -> buildDisplayGauges(level);
             case "nixie" -> buildNixieRows(level);
             case "corner" -> buildCorners(level);
+            case "ponder" -> PonderSchematics.schedule(level, preTick, report);
             default -> throw new IllegalArgumentException("Unknown scenario " + SCENARIO);
         }
     }

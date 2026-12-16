@@ -331,5 +331,71 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
                 "Once linked, the display collector sends the text of its source to the gauge"
         );
 
+        createPonder(
+                "threshold_gauge", "Scaling numbers with the Threshold Gauge",
+                "The Threshold Gauge turns any number into a value from §90 §9to §915§r",
+                "Connect a source of numbers to it...",
+                "...and a §9Rose §9Quartz §9Port§r to read the result as a number",
+                "Open the menu to set the §9Min§r and the §9Max§r of the input range",
+                "Inputs at or below Min give §90§r...",
+                "...inputs in between are spread from 1 to 14...",
+                "...and inputs at or above Max give §915§r",
+                "Press §9Invert§r in the menu to turn the range upside down",
+                "Now Min gives 15 and Max gives 0"
+        );
+
+        createPonder(
+                "dial_gauge", "Showing numbers with the Dial Gauge",
+                "The Dial Gauge shows a number with a needle",
+                "Connect it to a source of numbers",
+                "In the menu, §9Min§r and §9Max§r set the values at the two ends of the dial",
+                "The needle points left at Min and turns upward as the value grows",
+                "Values outside the range stop the needle at the nearest end",
+                "Other gauges can read the Dial's value as a number or as text"
+        );
+
+        createPonder(
+                "led_gauge", "Lighting up colours with the LED Gauge",
+                "The LED Gauge lights up in a colour chosen by its input",
+                "In §9On §9/ §9Off§r mode, it uses one colour when it gets redstone and another when it doesn't",
+                "Open its menu to change the mode",
+                "In §9States§r mode, the input number picks a colour from a list...",
+                "...which you can edit in the menu",
+                "In §9RGB§r mode, the number itself is the colour",
+                "An Expression Gauge can build it with §9rgb(r, §9g, §9b)§r or §9hsv(h, §9s, §9v)§r"
+        );
+
+        createPonder(
+                "overflow_gauge", "Sending away excess items with the Overflow Gauge",
+                "The Overflow Gauge sends items away when you have too many of them",
+                "Like a Factory Gauge, it has to be tuned to a §9Stock §9Link§r before you place it",
+                "Click it with an item to choose what to watch",
+                "In the menu, set §9Start §9above§r, §9Stop §9at§r and the address the excess is sent to",
+                "When the stock goes above Start, the gauge starts sending the excess away...",
+                "...until it drops to Stop at",
+                "Redstone §cpauses§r the gauge"
+        );
+
+        createPonder(
+                "nixie_gauge", "Writing text with the Nixie Gauge",
+                "Each Nixie Gauge cell shows a single character",
+                "Cells placed side by side join into one display",
+                "Connect a source of text to the first cell of the row...",
+                "...and the text is spread across it, one character per cell",
+                "A cell that doesn't line up with the row starts a display of its own",
+                "Redstone shows up as §91§r or §90§r"
+        );
+
+        createPonder(
+                "corner_gauge", "Turning corners with the Corner Gauge",
+                "Gauge connections can't reach around the edge of a block",
+                "Place a Corner Gauge next to an edge...",
+                "...and its twin appears on the other side",
+                "Next to an outer edge, the twin wraps around to the side of the block",
+                "Connect them like any other gauge",
+                "Signals going into one twin come out of the other",
+                "Click a Corner Gauge with a §9Wrench§r to move its twin to the other edge"
+        );
+
     }
 }
