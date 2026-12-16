@@ -223,6 +223,14 @@ public final class ExpressionFunctions {
                 return Mth.hsvToRgb((float) (((args[0] % 360) + 360) % 360 / 360), (float) Mth.clamp(args[1], 0, 1), (float) Mth.clamp(args[2], 0, 1)) & 0xFFFFFF;
             }
         }, "hsv(h, s, v)", Component.translatable("expression_gauge.function.hsv"));
+        register(new Function("signal", 3) {
+            @Override
+            public double apply(double... args) {
+                double x = args[0], min = args[1], max = args[2];
+                if(max == min) return x >= max ? 15 : 0;
+                return Math.round(Mth.clamp((x - min) / (max - min), 0, 1) * 15);
+            }
+        }, "signal(x, min, max)", Component.translatable("expression_gauge.function.signal"));
 
         builtIn("abs", "abs(x)");
         builtIn("signum", "signum(x)");

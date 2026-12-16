@@ -14,7 +14,6 @@ public class EGPartialModels {
     public static final PartialModel STRING_PANEL = block("string_gauge");
     public static final PartialModel EXPRESSION_PANEL = block("expression_gauge");
     public static final PartialModel FILTER_PANEL = block("filter_gauge");
-    public static final PartialModel THRESHOLD_PANEL = block("threshold_gauge");
     public static final PartialModel DIAL_PANEL = block("dial_gauge");
     public static final PartialModel[] CORNER_PANELS = {
             block("corner_gauge"),

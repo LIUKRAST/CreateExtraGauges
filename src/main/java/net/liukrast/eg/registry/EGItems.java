@@ -21,7 +21,6 @@ public class EGItems {
     public static final DeferredItem<PanelBlockItem> STRING_GAUGE = REGISTER.register("string_gauge", () -> new PanelBlockItem(EGPanels.STRING::get, new Item.Properties()));
     public static final DeferredItem<PanelBlockItem> EXPRESSION_GAUGE = REGISTER.register("expression_gauge", () -> new PanelBlockItem(EGPanels.EXPRESSION::get, new Item.Properties()));
     public static final DeferredItem<PanelBlockItem> FILTER_GAUGE = REGISTER.register("filter_gauge", () -> new LogisticallyLinkedPanelBlockItem(EGPanels.FILTER::get, new Item.Properties()));
-    public static final DeferredItem<PanelBlockItem> THRESHOLD_GAUGE = REGISTER.register("threshold_gauge", () -> new PanelBlockItem(EGPanels.THRESHOLD::get, new Item.Properties()));
     public static final DeferredItem<PanelBlockItem> CORNER_GAUGE = REGISTER.register("corner_gauge", () -> new PanelBlockItem(EGPanels.CORNER::get, new Item.Properties()));
     public static final DeferredItem<PanelBlockItem> NIXIE_GAUGE = REGISTER.register("nixie_gauge", () -> new PanelBlockItem(EGPanels.NIXIE::get, new Item.Properties()));
     public static final DeferredItem<PanelBlockItem> DIAL_GAUGE = REGISTER.register("dial_gauge", () -> new PanelBlockItem(EGPanels.DIAL::get, new Item.Properties()));

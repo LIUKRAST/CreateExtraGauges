@@ -43,8 +43,6 @@ public class ExtraGaugesPonderPlugin implements PonderPlugin {
                 .addPonder(new FilterGaugePonder());
         HELPER.forComponents(EGBlocks.DISPLAY_COLLECTOR.asItem())
                 .addPonder(new DisplayCollectorPonder());
-        HELPER.forComponents(EGItems.THRESHOLD_GAUGE.get())
-                .addPonder(new ThresholdGaugePonder());
         HELPER.forComponents(EGItems.DIAL_GAUGE.get())
                 .addPonder(new DialGaugePonder());
         HELPER.forComponents(EGItems.LED_GAUGE.get())
@@ -76,7 +74,6 @@ public class ExtraGaugesPonderPlugin implements PonderPlugin {
                 .add(EGItems.EXPRESSION_GAUGE.get())
                 .add(EGItems.STRING_GAUGE.get())
                 .add(EGItems.FILTER_GAUGE.get())
-                .add(EGItems.THRESHOLD_GAUGE.get())
                 .add(EGItems.DIAL_GAUGE.get())
                 .add(EGItems.LED_GAUGE.get())
                 .add(EGItems.OVERFLOW_GAUGE.get())

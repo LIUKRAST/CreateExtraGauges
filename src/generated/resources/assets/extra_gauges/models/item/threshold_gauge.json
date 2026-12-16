@@ -1,7 +1,0 @@
-{
-  "parent": "create:block/factory_gauge/item",
-  "textures": {
-    "0": "extra_gauges:block/threshold_panel",
-    "particle": "extra_gauges:block/threshold_panel"
-  }
-}

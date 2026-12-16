@@ -24,7 +24,6 @@ import net.liukrast.eg.content.logistics.board.DialPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.ExpressionPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.FilterPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.OverflowPanelBehaviour;
-import net.liukrast.eg.content.logistics.board.ThresholdPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.led.LedMode;
 import net.liukrast.eg.content.logistics.board.led.LedPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.LogicalMode;
@@ -504,14 +503,14 @@ public final class PanelBenchmark {
     private static void buildDisplayGauges(ServerLevel level) {
         PanelBlockItem expressionItem = (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get();
         var number = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.TOP_LEFT, expressionItem);
-        var threshold = (ThresholdPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.THRESHOLD_GAUGE.get());
+        var threshold = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.TOP_RIGHT, expressionItem);
         var dial = (DialPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.BOTTOM_LEFT, (PanelBlockItem) EGItems.DIAL_GAUGE.get());
         var states = (LedPanelBehaviour) placeCustomPanel(level, new BlockPos(0, Y, 100), FactoryPanelBlock.PanelSlot.BOTTOM_RIGHT, (PanelBlockItem) EGItems.LED_GAUGE.get());
         var color = (ExpressionPanelBehaviour) placeCustomPanel(level, new BlockPos(2, Y, 100), FactoryPanelBlock.PanelSlot.TOP_LEFT, expressionItem);
         var rgb = (LedPanelBehaviour) placeCustomPanel(level, new BlockPos(2, Y, 100), FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.LED_GAUGE.get());
         var onOff = (LedPanelBehaviour) placeCustomPanel(level, new BlockPos(2, Y, 100), FactoryPanelBlock.PanelSlot.BOTTOM_LEFT, (PanelBlockItem) EGItems.LED_GAUGE.get());
 
-        threshold.setRange(20, 35, false, "");
+        threshold.setFilter("signal(a, 20, 35)");
         dial.setRange(0, 100, false, "");
         states.configure(LedMode.STATES, 0x00AA00, 0, LedPanelBehaviour.DEFAULT_STATES);
         rgb.configure(LedMode.RGB, 0x00AA00, 0, LedPanelBehaviour.DEFAULT_STATES);
@@ -531,7 +530,7 @@ public final class PanelBenchmark {
             t[0]++;
             if(t[0] == 40) number.setFilter("10");
             if(t[0] == 80) number.setFilter("50");
-            if(t[0] == 120) threshold.setRange(20, 35, true, "");
+            if(t[0] == 120) threshold.setFilter("signal(a, 35, 20)");
         });
         postTick.add(() -> {
             if(t[0] != 30 && t[0] != 70 && t[0] != 110 && t[0] != 150) return;

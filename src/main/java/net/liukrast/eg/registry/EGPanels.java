@@ -25,7 +25,6 @@ public class EGPanels {
     public static final DeferredHolder<PanelType<?>, PanelType<StringPanelBehaviour>> STRING = REGISTER.register("string", () -> new PanelType<>(StringPanelBehaviour::new, StringPanelBehaviour.class));
     public static final DeferredHolder<PanelType<?>, PanelType<ExpressionPanelBehaviour>> EXPRESSION = REGISTER.register("expression", () -> new PanelType<>(ExpressionPanelBehaviour::new, ExpressionPanelBehaviour.class));
     public static final DeferredHolder<PanelType<?>, PanelType<FilterPanelBehaviour>> FILTER = REGISTER.register("filter", () -> new PanelType<>(FilterPanelBehaviour::new, FilterPanelBehaviour.class));
-    public static final DeferredHolder<PanelType<?>, PanelType<ThresholdPanelBehaviour>> THRESHOLD = REGISTER.register("threshold", () -> new PanelType<>(ThresholdPanelBehaviour::new, ThresholdPanelBehaviour.class));
     public static final DeferredHolder<PanelType<?>, PanelType<CornerPanelBehaviour>> CORNER = REGISTER.register("corner", () -> new PanelType<>(CornerPanelBehaviour::new, CornerPanelBehaviour.class));
     public static final DeferredHolder<PanelType<?>, PanelType<NixiePanelBehaviour>> NIXIE = REGISTER.register("nixie", () -> new PanelType<>(NixiePanelBehaviour::new, NixiePanelBehaviour.class));
     public static final DeferredHolder<PanelType<?>, PanelType<DialPanelBehaviour>> DIAL = REGISTER.register("dial", () -> new PanelType<>(DialPanelBehaviour::new, DialPanelBehaviour.class));

@@ -8,7 +8,6 @@ import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
 import net.liukrast.deployer.lib.logistics.board.PanelBlockItem;
 import net.liukrast.eg.content.logistics.board.DialPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.OverflowPanelBehaviour;
-import net.liukrast.eg.content.logistics.board.ThresholdPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.corner.CornerPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.led.LedMode;
 import net.liukrast.eg.content.logistics.board.led.LedPanelBehaviour;
@@ -52,7 +51,6 @@ final class PonderSchematics {
 
     static void schedule(ServerLevel level, List<Runnable> preTick, List<String> report) {
         List<Job> jobs = List.of(
-                new Job("threshold_gauge", PonderSchematics::threshold, l -> {}, l -> {}),
                 new Job("dial_gauge", PonderSchematics::dial, l -> {}, l -> {}),
                 new Job("led_gauge", PonderSchematics::led, l -> {}, l -> {}),
                 new Job("overflow_gauge", PonderSchematics::overflow, l -> {}, l -> {}),
@@ -150,15 +148,6 @@ final class PonderSchematics {
 
     private static PanelBlockItem item(net.neoforged.neoforge.registries.DeferredItem<?> item) {
         return (PanelBlockItem) item.get();
-    }
-
-    private static void threshold(ServerLevel level) {
-        wall(level);
-        set(level, 2, 2, 7, "extra_gauges:integer_selector[face=wall,facing=east]");
-        var threshold = (ThresholdPanelBehaviour) onWall(level, 2, 2, 4, FactoryPanelBlock.PanelSlot.TOP_LEFT, item(EGItems.THRESHOLD_GAUGE));
-        threshold.setRange(0, 15, false, "");
-        set(level, 2, 3, 1, "extra_gauges:rose_quartz_port[output=false,face=wall,facing=east,power=0]");
-        set(level, 1, 4, 1, "create:nixie_tube[double_face=floor,facing=north]");
     }
 
     private static void dial(ServerLevel level) {
