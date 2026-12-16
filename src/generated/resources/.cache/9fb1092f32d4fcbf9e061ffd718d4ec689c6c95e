@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-15T20:37:35.63483	Recipes
+// 1.21.1	2026-12-16T13:48:55.362651	Recipes
 020781818e78c819272ac80afcc1d42f5d3a7329 data/extra_gauges/advancement/recipes/redstone/comparator_gauge.json
 1c687eaf4d79d72ede7fa91a22c4393ba31d79b4 data/extra_gauges/advancement/recipes/redstone/corner_gauge.json
 b03a1ae7dd6e8a59db31f3936f634313f491fef7 data/extra_gauges/advancement/recipes/redstone/counter_gauge.json
@@ -21,7 +21,6 @@ ad149e427219de208786a12b3c45825f7b785131 data/extra_gauges/advancement/recipes/r
 1d5ff741f232a33d9fb66ee6073e7b95c7f1b8f6 data/extra_gauges/advancement/recipes/redstone/redstone_port.json
 39e4e2b8e4025d634e89434b586d3d8083c505b9 data/extra_gauges/advancement/recipes/redstone/rose_quartz_port.json
 5ec9f55592532f0166dc3c08b695b8b597d20472 data/extra_gauges/advancement/recipes/redstone/string_gauge.json
-cf0c9fd8ecdb2ca586867987d1075929e71d3b5e data/extra_gauges/advancement/recipes/redstone/threshold_gauge.json
 8648b830bdcc2bb479a3c8485897129c807e66f5 data/extra_gauges/recipe/comparator_gauge.json
 eeb4460f55fc50563de5b1d8fcbc1c600d18b91a data/extra_gauges/recipe/corner_gauge.json
 2ba2c4cd08650d7f5212277c4021b6a6c9490cac data/extra_gauges/recipe/counter_gauge.json
@@ -44,4 +43,3 @@ fbdae729ca77fb5876ee59b0e75f1cb6aa9f5a50 data/extra_gauges/recipe/passive_gauge_
 f638ee6b38bec35838eab4d039f5da59c024d6f5 data/extra_gauges/recipe/redstone_port.json
 3cec1c02ae09d7612209fd4f227d952aebce457a data/extra_gauges/recipe/rose_quartz_port.json
 015fed1bb33432aed1a9046ffa974a9ddcb5ca39 data/extra_gauges/recipe/string_gauge.json
-a4568a7475b157608ed8596b47e5422c4923c41f data/extra_gauges/recipe/threshold_gauge.json

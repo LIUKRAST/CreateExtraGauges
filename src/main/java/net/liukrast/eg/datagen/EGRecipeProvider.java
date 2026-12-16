@@ -29,7 +29,6 @@ public class EGRecipeProvider extends RecipeProvider {
         makeGauge(EGItems.STRING_GAUGE.get(), Items.PAPER, output);
         makeGauge(EGItems.EXPRESSION_GAUGE.get(), EGItems.INT_GAUGE.get().asItem(), output);
         makeGauge(EGItems.FILTER_GAUGE.get(), AllItems.FILTER.get(), output);
-        makeGauge(EGItems.THRESHOLD_GAUGE.get(), AllItems.POLISHED_ROSE_QUARTZ.get(), output);
         makeGauge(EGItems.DIAL_GAUGE.get(), AllBlocks.SPEEDOMETER.asItem(), output);
         makeGauge(EGItems.NIXIE_GAUGE.get(), AllBlocks.ORANGE_NIXIE_TUBE.asItem(), output);
         makeGauge(EGItems.CORNER_GAUGE.get(), AllItems.ANDESITE_ALLOY.asItem(), output);

@@ -2,7 +2,7 @@ package net.liukrast.eg.datagen;
 
 import org.joml.Vector3f;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.minecraftforge.client.model.generators.ModelFile;
 import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.registry.EGItems;
 import net.minecraft.data.PackOutput;
@@ -26,7 +26,6 @@ public class EGBlockModelProvider extends BlockModelProvider {
         createPanel(this, EGItems.STRING_GAUGE.get());
         createPanel(this, EGItems.EXPRESSION_GAUGE.get());
         createPanel(this, EGItems.FILTER_GAUGE.get());
-        createPanel(this, EGItems.THRESHOLD_GAUGE.get());
         createPanel(this, EGItems.DIAL_GAUGE.get());
         createPanel(this, EGItems.NIXIE_GAUGE.get());
         createPanel(this, EGItems.CORNER_GAUGE.get());

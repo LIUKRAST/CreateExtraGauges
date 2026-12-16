@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-15T21:55:08.50764	Item Models: extra_gauges
+// 1.21.1	2026-12-16T13:48:55.362023	Item Models: extra_gauges
 8aebbe985da0f35134df9d07f46c33f797197405 assets/extra_gauges/models/item/comparator_gauge.json
 19ff73d99c8e12dbd80e83075f98ee16ffddb2f1 assets/extra_gauges/models/item/corner_gauge.json
 d9105706bbd163cc0e32678af7edab0985804571 assets/extra_gauges/models/item/counter_gauge.json
@@ -13,4 +13,3 @@ ab2a18c4b4bb8389de612f548ecdb7d3518383f9 assets/extra_gauges/models/item/logic_g
 480a9e5ee6d7acbf074e37f09b9ffd7a652f22c9 assets/extra_gauges/models/item/overflow_gauge.json
 05cd8d2a05c19028050a7d211bb6c03e730c9aa1 assets/extra_gauges/models/item/passive_gauge.json
 7326c29e4af4cbe705496f402898a6bbd7694f69 assets/extra_gauges/models/item/string_gauge.json
-3d01b07ec877a5eb2096eaf4016ae8ddc3b5e76d assets/extra_gauges/models/item/threshold_gauge.json
