@@ -648,7 +648,7 @@ public final class PanelBenchmark {
         buildCornerLever(level, new BlockPos(120, Y, 118));
         buildCornerDrops(level, "support", new BlockPos(60, Y, 135), true);
         buildCornerDrops(level, "twin", new BlockPos(80, Y, 135), false);
-        buildCornerSum(level, new BlockPos(100, Y, 135));
+        buildCornerSingleInput(level, new BlockPos(100, Y, 135));
     }
 
     private static void buildCornerDrops(ServerLevel level, String name, BlockPos support, boolean breakSupport) {
@@ -673,7 +673,7 @@ public final class PanelBenchmark {
         sanityChecks.add(() -> report.add("  corner drops " + name + ": corner gauges dropped=" + drops[0] + (drops[0] == 1 ? " OK" : " MISMATCH")));
     }
 
-    private static void buildCornerSum(ServerLevel level, BlockPos support) {
+    private static void buildCornerSingleInput(ServerLevel level, BlockPos support) {
         CornerPanelBehaviour corner = placeCorner(level, support, false);
         var a = (ExpressionPanelBehaviour) placeCustomPanel(level, support.offset(0, -2, -6), FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get());
         var b = (ExpressionPanelBehaviour) placeCustomPanel(level, support.offset(0, -2, -6), FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get());
@@ -697,7 +697,8 @@ public final class PanelBenchmark {
         postTick.add(() -> {
             if(t[0] == 80 && dial[0] != null) got[0] = dial[0].getDisplayLinkComponent(false).getString();
         });
-        sanityChecks.add(() -> report.add("  corner sum: dial=" + got[0] + ("50".equals(got[0]) ? " OK" : " MISMATCH")));
+        int inputs = corner.targetedBy.size();
+        sanityChecks.add(() -> report.add("  corner single input: inputs=" + inputs + " dial=" + got[0] + (inputs == 1 && "42".equals(got[0]) ? " OK" : " MISMATCH")));
     }
 
     private static CornerPanelBehaviour placeCorner(ServerLevel level, BlockPos support, boolean inner) {

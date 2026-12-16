@@ -123,18 +123,25 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
         if(values == null || values.isEmpty()) return Optional.empty();
         if(connection == DeployerPanelConnections.REDSTONE.get())
             return Optional.of((T) (Boolean) values.stream().anyMatch(Boolean.TRUE::equals));
-        if(values.size() == 1) return Optional.ofNullable(values.getFirst());
-        if(connection == DeployerPanelConnections.NUMBERS.get()) {
-            float sum = 0;
-            for(Object value : values) if(value instanceof Float number) sum += number;
-            return Optional.of((T) (Float) sum);
-        }
-        if(connection == DeployerPanelConnections.STRING.get()) {
-            StringBuilder text = new StringBuilder();
-            for(Object value : values) if(value != null) text.append(value);
-            return Optional.of((T) text.toString());
-        }
         return Optional.ofNullable(values.getFirst());
+    }
+
+    private boolean hasInputOtherThan(FactoryPanelPosition from) {
+        if(targetedBy.keySet().stream().anyMatch(pos -> !pos.equals(from))) return true;
+        if(targetedByLinks.keySet().stream().anyMatch(pos -> !pos.equals(from.pos()))) return true;
+        return getTargetedByExtra().keySet().stream().anyMatch(pos -> !pos.equals(from.pos()));
+    }
+
+    @Override
+    public @Nullable String canBePointed(FactoryPanelBehaviour from) {
+        if(hasInputOtherThan(from.getPanelPosition())) return "factory_panel.cannot_add_more_inputs";
+        return super.canBePointed(from);
+    }
+
+    @Override
+    public void addConnection(FactoryPanelPosition fromPos) {
+        if(hasInputOtherThan(fromPos)) return;
+        super.addConnection(fromPos);
     }
 
     @Override

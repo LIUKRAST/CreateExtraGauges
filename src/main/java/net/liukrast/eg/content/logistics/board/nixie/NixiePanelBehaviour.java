@@ -90,16 +90,17 @@ public class NixiePanelBehaviour extends AbstractPanelBehaviour {
             if(neighbour(axis, true) == null && neighbour(axis, false) == null) setAxis(NixieAxis.NONE);
             return;
         }
-        if(tryJoin(NixieAxis.HORIZONTAL)) return;
-        tryJoin(NixieAxis.VERTICAL);
+        if(tryJoin(NixieAxis.HORIZONTAL, false) || tryJoin(NixieAxis.VERTICAL, false)) return;
+        if(tryJoin(NixieAxis.HORIZONTAL, true)) return;
+        tryJoin(NixieAxis.VERTICAL, true);
     }
 
-    private boolean tryJoin(NixieAxis wanted) {
+    private boolean tryJoin(NixieAxis wanted, boolean lone) {
         for(boolean forward : new boolean[]{true, false}) {
             NixiePanelBehaviour other = cellAt(NixieGeometry.neighbour(getWorld(), getPos(), slot, wanted, forward));
-            if(other == null || (other.axis != NixieAxis.NONE && other.axis != wanted)) continue;
+            if(other == null || other.axis != (lone ? NixieAxis.NONE : wanted)) continue;
             setAxis(wanted);
-            if(other.axis == NixieAxis.NONE) other.setAxis(wanted);
+            if(lone) other.setAxis(wanted);
             return true;
         }
         return false;
