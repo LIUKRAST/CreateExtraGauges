@@ -171,7 +171,6 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("extra_gauges.gui.led_panel.states", "%s of %s");
         add("extra_gauges.gui.led_panel.add_state", "Add a state");
         add("extra_gauges.gui.led_panel.remove_state", "Remove the last state");
-        add("extra_gauges.gui.led_panel.rgb_hint", "The input number is the color, as 0xRRGGBB. Build it with rgb(r, g, b) or hsv(h, s, v) in an Expression Gauge");
 
         // PASSIVE & EXTENDED
         createPonder(

@@ -11,7 +11,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -21,7 +20,6 @@ import java.util.Locale;
 public class LedPanelScreen extends BasicPanelScreen<LedPanelBehaviour> {
     private static final int ROW_HEIGHT = 24;
     private static final int TEXT_COLOR = 0x3D3C48;
-    private static final int RGB_LINES = 4;
 
     private LedMode mode;
     private final List<String> colors = new ArrayList<>();
@@ -70,8 +68,7 @@ public class LedPanelScreen extends BasicPanelScreen<LedPanelBehaviour> {
 
     @Override
     public int getWindowHeight() {
-        int content = mode == LedMode.RGB ? RGB_LINES * 10 + 4 : rows() * ROW_HEIGHT;
-        return ROW_HEIGHT + content + 6;
+        return ROW_HEIGHT + rows() * ROW_HEIGHT + 6;
     }
 
     private int rowY(int row) {
@@ -144,12 +141,6 @@ public class LedPanelScreen extends BasicPanelScreen<LedPanelBehaviour> {
         if(isOverMode(mouseX, mouseY))
             graphics.renderTooltip(font, Component.translatable("extra_gauges.gui.led_panel.mode.hint"), mouseX, mouseY);
 
-        if(mode == LedMode.RGB) {
-            List<FormattedCharSequence> lines = font.split(Component.translatable("extra_gauges.gui.led_panel.rgb_hint"), windowWidth - 24);
-            for(int i = 0; i < Math.min(lines.size(), RGB_LINES); i++)
-                graphics.drawString(font, lines.get(i), x + 12, rowY(0) + 2 + i * 10, TEXT_COLOR, false);
-            return;
-        }
         for(int i = 0; i < boxes.size(); i++) {
             int y = rowY(i);
             Component label = mode == LedMode.STATES

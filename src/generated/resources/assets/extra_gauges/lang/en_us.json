@@ -105,7 +105,6 @@
   "extra_gauges.gui.led_panel.off": "Off",
   "extra_gauges.gui.led_panel.on": "On",
   "extra_gauges.gui.led_panel.remove_state": "Remove the last state",
-  "extra_gauges.gui.led_panel.rgb_hint": "The input number is the color, as 0xRRGGBB. Build it with rgb(r, g, b) or hsv(h, s, v) in an Expression Gauge",
   "extra_gauges.gui.led_panel.states": "%s of %s",
   "extra_gauges.gui.overflow_panel.address": "Send to",
   "extra_gauges.gui.overflow_panel.address_hint": "The address the excess is sent to",
