@@ -4,6 +4,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveHoveringInformation;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import net.createmod.catnip.config.ui.BaseConfigScreen;
 import net.liukrast.deployer.lib.DeployerClient;
+import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
 import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.content.logistics.board.comparator.ComparatorPanelBehaviour;
 import net.minecraft.ChatFormatting;
@@ -29,6 +30,15 @@ public class ShowSourceIdOverlay implements IHaveHoveringInformation {
                         .color(BaseConfigScreen.COLOR_TITLE_C)
                 )
                 .forGoggles(tooltip);
+        var source = FactoryPanelBehaviour.at(Minecraft.getInstance().level, DeployerClient.SELECTED_CONNECTION.from);
+        if(source instanceof AbstractPanelBehaviour panel && panel.hasCustomName())
+            ExtraGauges.CONSTANTS.translate("gui.variable_connection.source")
+                    .style(ChatFormatting.GRAY)
+                    .add(ExtraGauges.CONSTANTS.langBuilder()
+                            .add(Component.literal(" ").append(panel.getPanelName()))
+                            .color(BaseConfigScreen.COLOR_TITLE_C)
+                    )
+                    .forGoggles(tooltip);
         return true;
     }
 }

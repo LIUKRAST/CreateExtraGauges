@@ -139,6 +139,7 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
 
         add("extra_gauges.gui.variable_connection.info_header", "Selected connection");
         add("extra_gauges.gui.variable_connection.name", "Variable:");
+        add("extra_gauges.gui.variable_connection.source", "From:");
 
         add("extra_gauges.gui.factory_panel.crafting_input_tip_1", "mechanical crafters (%s blocks wide)");
         add("extra_gauges.gui.factory_panel.crafting_input_tip_2", "Minimum height: %s blocks");

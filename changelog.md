@@ -12,6 +12,7 @@ Features
 - Gauges can control Rotation Speed Controllers and Sequenced Gearshifts. Connect a number to them like to a Redstone Link ([#85](https://github.com/LIUKRAST/CreateExtraGauges/issues/85)):
   - Rotation Speed Controller: the number is the target speed, within the server's speed limit
   - Sequenced Gearshift: the number is a target angle in degrees. When it changes, the gearshift turns by the difference, forward or back (90 then 45 turns 90° forward, then 45° back). While a gauge is connected, its own program and redstone input are ignored
+- Gauges can be named, and their inputs listed and disconnected from their menu, through Deployer. Expression and String Gauges show their expression or text when looked at, and the Wrench on a connection shows the name of its source ([#82](https://github.com/LIUKRAST/CreateExtraGauges/issues/82))
 
 Fixes
 - The Filter Gauge switches to another matching item when the current one runs low, also when it feeds several Factory Gauges, such as Deployer setups. Before, it only switched if a single item type could cover every connected gauge at once, so with several gauges it often never switched

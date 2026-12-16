@@ -48,6 +48,7 @@
   "extra_gauges.gui.string_panel.replacement": "Sostituzione:",
   "extra_gauges.gui.variable_connection.info_header": "Connessione selezionata",
   "extra_gauges.gui.variable_connection.name": "Variabile:",
+  "extra_gauges.gui.variable_connection.source": "Da:",
   "extra_gauges.ponder.comparator_gauge.header": "Confrontare numeri con il Misuratore Comparazioni",
   "extra_gauges.ponder.comparator_gauge.text_1": "Per prima cosa, assicurati che il Misuratore Comparazioni stia ricevendo numeri...",
   "extra_gauges.ponder.comparator_gauge.text_10": "a < b",
