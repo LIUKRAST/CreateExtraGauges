@@ -512,8 +512,8 @@ public final class PanelBenchmark {
 
         threshold.setRange(20, 35, false, "");
         dial.setRange(0, 100, false, "");
-        states.configure(LedMode.STATES, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
-        rgb.configure(LedMode.RGB, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
+        states.configure(LedMode.STATES, 0x00AA00, 0, LedPanelBehaviour.DEFAULT_STATES);
+        rgb.configure(LedMode.RGB, 0x00AA00, 0, LedPanelBehaviour.DEFAULT_STATES);
         onOff.configure(LedMode.ON_OFF, 0x123456, 0, LedPanelBehaviour.DEFAULT_STATES);
 
         threshold.addConnection(number.getPanelPosition());
@@ -721,7 +721,7 @@ public final class PanelBenchmark {
                 var live = (CornerPanelBehaviour) FactoryPanelBehaviour.at(level, cornerPos);
                 if(live == null || live.getPair() == null) return;
                 led[0] = (LedPanelBehaviour) placeCustomPanel(level, live.getPair().pos().offset(0, 0, 6).atY(Y - 2), FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.LED_GAUGE.get());
-                led[0].configure(LedMode.ON_OFF, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
+                led[0].configure(LedMode.ON_OFF, 0x00AA00, 0, LedPanelBehaviour.DEFAULT_STATES);
                 led[0].addConnection(live.getPair());
             }
             if(t[0] == 50) setPowered(level, leverPos, true);
@@ -732,7 +732,7 @@ public final class PanelBenchmark {
             log.add("t" + t[0] + " led=" + (led[0] == null ? "none" : led[0].hex()));
         });
         sanityChecks.add(() -> {
-            boolean ok = log.size() == 3 && log.get(0).endsWith("#000000") && log.get(1).endsWith("#33DD33") && log.get(2).endsWith("#000000");
+            boolean ok = log.size() == 3 && log.get(0).endsWith("#000000") && log.get(1).endsWith("#00AA00") && log.get(2).endsWith("#000000");
             report.add("  corner lever: " + String.join(" | ", log) + (ok ? " OK" : " MISMATCH"));
         });
     }

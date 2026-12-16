@@ -46,7 +46,7 @@ public class LedGaugePonder implements Ponder {
         displayText(scene, onOff, Direction.EAST, 80, true);
         scene.world().toggleRedstonePower(util.select().position(lever));
         scene.effects().indicateRedstone(lever);
-        setLed(scene, onOff, 0x33DD33);
+        setLed(scene, onOff, 0x00AA00);
         scene.idle(40);
         scene.world().toggleRedstonePower(util.select().position(lever));
         scene.effects().indicateRedstone(lever);
@@ -64,9 +64,9 @@ public class LedGaugePonder implements Ponder {
         addPanelConnection(scene, states, new FactoryPanelPosition(selector, FactoryPanelBlock.PanelSlot.TOP_LEFT));
         scene.idle(20);
         displayText(scene, states, Direction.EAST, 70, false);
-        state(scene, states, selector, 1, 0x33DD33);
+        state(scene, states, selector, 1, 0x00AA00);
         state(scene, states, selector, 2, 0xFFAA00);
-        state(scene, states, selector, 3, 0xFF2222);
+        state(scene, states, selector, 3, 0xAA0000);
         displayText(scene, states, Direction.EAST, 60, false);
 
         scene.world().showIndependentSection(util.select().position(rgb.pos()), Direction.WEST);
@@ -77,7 +77,7 @@ public class LedGaugePonder implements Ponder {
         addPanelConnection(scene, rgb, expression);
         scene.idle(20);
         displayText(scene, expression, Direction.EAST, 80, false);
-        scene.overlay().showControls(expression.pos().getCenter().add(0, 0.5, 0), Pointing.DOWN, 50).showing(createComponent(Component.literal("rgb(255, 128, 0)")));
+        showValue(scene, getGaugeWorldCenter(expression, Direction.EAST), 60);
         scene.idle(20);
         setLed(scene, rgb, 0xFF8000);
         scene.idle(60);

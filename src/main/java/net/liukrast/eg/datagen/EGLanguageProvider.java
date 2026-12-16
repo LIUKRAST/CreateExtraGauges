@@ -362,7 +362,8 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
                 "In §9States§r mode, the input number picks a colour from a list...",
                 "...which you can edit in the menu",
                 "In §9RGB§r mode, the number itself is the colour",
-                "An Expression Gauge can build it with §9rgb(r, §9g, §9b)§r or §9hsv(h, §9s, §9v)§r"
+                "An Expression Gauge can build it with §9rgb(r, §9g, §9b)§r or §9hsv(h, §9s, §9v)§r",
+                "rgb(255, 128, 0)"
         );
 
         createPonder(
@@ -371,6 +372,7 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
                 "Like a Factory Gauge, it has to be tuned to a §9Stock §9Link§r before you place it",
                 "Click it with an item to choose what to watch",
                 "In the menu, set §9Start §9above§r, §9Stop §9at§r and the address the excess is sent to",
+                "Trash",
                 "When the stock goes above Start, the gauge starts sending the excess away...",
                 "...until it drops to Stop at",
                 "Redstone §cpauses§r the gauge"
@@ -381,6 +383,7 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
                 "Each Nixie Gauge cell shows a single character",
                 "Cells placed side by side join into one display",
                 "Connect a source of text to the first cell of the row...",
+                "CREATE",
                 "...and the text is spread across it, one character per cell",
                 "A cell that doesn't line up with the row starts a display of its own",
                 "Redstone shows up as §91§r or §90§r"

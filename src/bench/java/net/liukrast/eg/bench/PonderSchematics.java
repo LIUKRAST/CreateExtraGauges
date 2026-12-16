@@ -173,12 +173,12 @@ final class PonderSchematics {
         set(level, 2, 3, 7, "minecraft:lever[face=wall,facing=east,powered=false]");
         set(level, 2, 2, 7, "extra_gauges:integer_selector[face=wall,facing=east]");
         var onOff = (LedPanelBehaviour) onWall(level, 2, 3, 4, FactoryPanelBlock.PanelSlot.TOP_LEFT, item(EGItems.LED_GAUGE));
-        onOff.configure(LedMode.ON_OFF, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
+        onOff.configure(LedMode.ON_OFF, 0x00AA00, 0, LedPanelBehaviour.DEFAULT_STATES);
         var states = (LedPanelBehaviour) onWall(level, 2, 2, 4, FactoryPanelBlock.PanelSlot.TOP_LEFT, item(EGItems.LED_GAUGE));
-        states.configure(LedMode.STATES, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
+        states.configure(LedMode.STATES, 0x00AA00, 0, LedPanelBehaviour.DEFAULT_STATES);
         onWall(level, 2, 3, 2, FactoryPanelBlock.PanelSlot.TOP_LEFT, item(EGItems.EXPRESSION_GAUGE));
         var rgb = (LedPanelBehaviour) onWall(level, 2, 2, 2, FactoryPanelBlock.PanelSlot.TOP_LEFT, item(EGItems.LED_GAUGE));
-        rgb.configure(LedMode.RGB, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
+        rgb.configure(LedMode.RGB, 0x00AA00, 0, LedPanelBehaviour.DEFAULT_STATES);
     }
 
     private static void overflow(ServerLevel level) {
@@ -264,7 +264,7 @@ final class PonderSchematics {
         BlockState wall = gaugeState(AttachFace.WALL, Direction.EAST);
         panel(level, new BlockPos(2, 3, 5), wall, slotToward(wall, Direction.SOUTH, Direction.DOWN), item(EGItems.CORNER_GAUGE));
         var led = (LedPanelBehaviour) panel(level, new BlockPos(1, 2, 6), gaugeState(AttachFace.WALL, Direction.SOUTH), FactoryPanelBlock.PanelSlot.TOP_LEFT, item(EGItems.LED_GAUGE));
-        led.configure(LedMode.ON_OFF, 0x33DD33, 0, LedPanelBehaviour.DEFAULT_STATES);
+        led.configure(LedMode.ON_OFF, 0x00AA00, 0, LedPanelBehaviour.DEFAULT_STATES);
     }
 
     private static void describeCorners(ServerLevel level, List<String> report) {

@@ -23,7 +23,7 @@ public class CornerGaugePonder implements Ponder {
     @Override
     public void create(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = simpleInit(builder, util, "corner_gauge", 9);
-        scene.addInstruction(new RotateSceneInstruction(30, 100, true));
+        scene.addInstruction(new RotateSceneInstruction(-45, 305, false));
         scene.world().showIndependentSection(util.select().fromTo(1, 1, 0, 1, 3, 5), Direction.DOWN);
         scene.idle(35);
 
@@ -64,7 +64,7 @@ public class CornerGaugePonder implements Ponder {
         scene.addKeyframe();
         scene.world().toggleRedstonePower(util.select().position(lever));
         scene.effects().indicateRedstone(lever);
-        setLed(scene, led, 0x33DD33);
+        setLed(scene, led, 0x00AA00);
         scene.idle(20);
         displayText(scene, led, Direction.SOUTH, 70, false);
         scene.world().toggleRedstonePower(util.select().position(lever));

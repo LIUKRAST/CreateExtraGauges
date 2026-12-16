@@ -3,8 +3,10 @@ package net.liukrast.eg.content.ponder;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
 import com.simibubi.create.foundation.utility.CreateLang;
+import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Consumer;
 
@@ -43,5 +45,14 @@ public final class GaugeSceneHelpers {
             tag.putString("Glyph", glyph);
             tag.putString("Input", glyph);
         });
+    }
+
+    public static void showValue(SceneBuilder scene, Vec3 target, int time) {
+        scene.overlay()
+                .showText(time)
+                .text("")
+                .colored(PonderPalette.BLUE)
+                .placeNearTarget()
+                .pointAt(target);
     }
 }
