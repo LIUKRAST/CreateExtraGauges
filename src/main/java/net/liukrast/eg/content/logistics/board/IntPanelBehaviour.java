@@ -13,9 +13,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Item;
 
+import com.simibubi.create.content.kinetics.speedController.SpeedControllerBlockEntity;
+import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity;
+import net.liukrast.deployer.lib.logistics.board.connection.PanelInteractionBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 
 public class IntPanelBehaviour extends ScrollOptionPanelBehaviour<IntOperationMode> {
+    public static final String KINETIC = "kinetic";
+
     public IntPanelBehaviour(PanelType<?> type, FactoryPanelBlockEntity be, FactoryPanelBlock.PanelSlot slot) {
         super(Component.translatable("create.logistics.int_operation"), type, be, slot, IntOperationMode.class);
     }
@@ -36,7 +46,32 @@ public class IntPanelBehaviour extends ScrollOptionPanelBehaviour<IntOperationMo
 
     @Override
     public PartialModel getModel(FactoryPanelBlock.PanelState panelState, FactoryPanelBlock.PanelType panelType) {
-        return EGPartialModels.INT_PANEL;
+        return hasInteraction(KINETIC) ? EGPartialModels.INT_PANEL_KINETIC : EGPartialModels.INT_PANEL;
+    }
+
+    @Override
+    public void addInteractions(PanelInteractionBuilder builder) {
+        builder.registerEntity(KINETIC, be -> be instanceof SpeedControllerBlockEntity || be instanceof SequencedGearshiftBlockEntity);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if(getWorld().isClientSide() || !active || !hasInteraction(KINETIC)) return;
+        if(getInteractionBlockEntity(KINETIC) instanceof SpeedControllerBlockEntity controller)
+            controller.targetSpeed.setValue(count);
+    }
+
+    @Nullable
+    public static Integer attachedValue(Level level, BlockPos pos) {
+        for(Direction direction : Direction.values()) {
+            if(!(level.getBlockEntity(pos.relative(direction)) instanceof FactoryPanelBlockEntity panels)) continue;
+            if(FactoryPanelBlock.connectedDirection(panels.getBlockState()) != direction) continue;
+            for(FactoryPanelBehaviour panel : panels.panels.values())
+                if(panel instanceof IntPanelBehaviour integer && integer.isActive())
+                    return integer.count;
+        }
+        return null;
     }
 
     /* DATA */
