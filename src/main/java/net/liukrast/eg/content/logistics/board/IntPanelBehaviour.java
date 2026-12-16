@@ -20,6 +20,7 @@ import net.liukrast.deployer.lib.logistics.board.connection.PanelInteractionBuil
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -61,6 +62,24 @@ public class IntPanelBehaviour extends ScrollOptionPanelBehaviour<IntOperationMo
         if(getWorld().isClientSide() || !active || !hasInteraction(KINETIC)) return;
         if(getInteractionBlockEntity(KINETIC) instanceof SpeedControllerBlockEntity controller)
             controller.targetSpeed.setValue(count);
+    }
+
+    @Override
+    public boolean hasValueBox() {
+        return !hasInteraction(KINETIC);
+    }
+
+    @Override
+    public void addHoverInformation(List<MutableComponent> tooltip) {
+        if(!hasInteraction(KINETIC)) {
+            super.addHoverInformation(tooltip);
+            return;
+        }
+        BlockEntity attached = getInteractionBlockEntity(KINETIC);
+        if(attached instanceof SpeedControllerBlockEntity)
+            tooltip.add(Component.translatable("extra_gauges.integer_gauge.control_speed", count));
+        else if(attached instanceof SequencedGearshiftBlockEntity)
+            tooltip.add(Component.translatable("extra_gauges.integer_gauge.control_angle", count));
     }
 
     @Nullable

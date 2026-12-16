@@ -50,6 +50,8 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("integer_gauge.mode.subtract", "SUBTRACT (Sums all inputs but gives negative result)");
         add("integer_gauge.mode.multiply", "MULTIPLY (Multiplies all inputs)");
         add("integer_gauge.mode.memory", "MEMORY (Saves sum of inputs if redstone is off)");
+        add("extra_gauges.integer_gauge.control_speed", "Controls the attached Speed Controller: %s RPM");
+        add("extra_gauges.integer_gauge.control_angle", "Controls the attached Gearshift angle: %s°");
 
         add("comparator_gauge.mode.static", "STATIC (Compares a static value to sum of inputs)");
         add("comparator_gauge.mode.advanced", "ADVANCES (Let's you control which inputs are compared to which)");

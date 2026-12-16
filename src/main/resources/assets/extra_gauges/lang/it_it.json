@@ -184,5 +184,7 @@
   "logic_gauge.gate.nor": "NOR (Si attiva se tutti gli input sono inattivi)",
   "logic_gauge.gate.or": "OR (Si attiva se almeno un input è attivo)",
   "logic_gauge.gate.xnor": "XNOR (Si attiva se gli input attivi sono pari)",
-  "logic_gauge.gate.xor": "XOR (Si attiva se gli input attivi sono dispari)"
+  "logic_gauge.gate.xor": "XOR (Si attiva se gli input attivi sono dispari)",
+  "extra_gauges.integer_gauge.control_speed": "Controlla lo Speed Controller attaccato: %s RPM",
+  "extra_gauges.integer_gauge.control_angle": "Controlla l'angolo del Gearshift attaccato: %s°"
 }

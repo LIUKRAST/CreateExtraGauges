@@ -24,12 +24,14 @@ import java.util.List;
 @Mixin(SequencedGearshiftBlockEntity.class)
 public abstract class SequencedGearshiftBlockEntityMixin extends SplitShaftBlockEntity {
     @Shadow int currentInstruction;
+    @Shadow float currentInstructionProgress;
     @Shadow public abstract boolean isIdle();
     @Shadow public abstract void run(int instructionIndex);
 
     @Unique private Instruction extra_gauges$turn;
     @Unique private int extra_gauges$modifier;
     @Unique private int extra_gauges$angle;
+    @Unique private int extra_gauges$amount;
 
     public SequencedGearshiftBlockEntityMixin(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -46,6 +48,7 @@ public abstract class SequencedGearshiftBlockEntityMixin extends SplitShaftBlock
         extra_gauges$turn = new Instruction(SequencerInstructions.TURN_ANGLE,
                 delta > 0 ? InstructionSpeedModifiers.FORWARD : InstructionSpeedModifiers.BACK, Math.abs(delta));
         extra_gauges$angle = target;
+        extra_gauges$amount = Math.abs(delta);
         run(0);
     }
 
@@ -59,6 +62,13 @@ public abstract class SequencedGearshiftBlockEntityMixin extends SplitShaftBlock
     private void getModifier(CallbackInfoReturnable<Integer> cir) {
         if(extra_gauges$turn == null) return;
         cir.setReturnValue(currentInstruction == 0 ? extra_gauges$modifier : 0);
+    }
+
+    @Inject(method = "run", at = @At("HEAD"))
+    private void stopEarly(int instructionIndex, CallbackInfo ci) {
+        if(extra_gauges$turn == null || currentInstruction != 0 || instructionIndex == 1) return;
+        int turned = Math.min(extra_gauges$amount, Math.round(currentInstructionProgress));
+        extra_gauges$angle -= extra_gauges$modifier * (extra_gauges$amount - turned);
     }
 
     @Inject(method = "run", at = @At("TAIL"))
@@ -77,12 +87,14 @@ public abstract class SequencedGearshiftBlockEntityMixin extends SplitShaftBlock
         if(extra_gauges$turn == null) return;
         compound.put("extra_gauges$turn", Instruction.serializeAll(List.of(extra_gauges$turn)));
         compound.putInt("extra_gauges$modifier", extra_gauges$modifier);
+        compound.putInt("extra_gauges$amount", extra_gauges$amount);
     }
 
     @Inject(method = "read", at = @At("TAIL"))
     private void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
         extra_gauges$angle = compound.getInt("extra_gauges$angle");
         extra_gauges$modifier = compound.getInt("extra_gauges$modifier");
+        extra_gauges$amount = compound.getInt("extra_gauges$amount");
         extra_gauges$turn = compound.contains("extra_gauges$turn")
                 ? Instruction.deserializeAll(compound.getList("extra_gauges$turn", 10)).getFirst()
                 : null;

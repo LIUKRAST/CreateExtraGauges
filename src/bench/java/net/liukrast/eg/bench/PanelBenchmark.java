@@ -619,9 +619,12 @@ public final class PanelBenchmark {
             if(t[0] == 20) { angle.setFilter("90"); speed.setFilter("64"); }
             if(t[0] == 80) { angle.setFilter("45"); speed.setFilter("-9999"); }
             if(t[0] == 140) angle.setFilter("405");
+            if(t[0] == 160) level.setBlock(motorPos, Blocks.AIR.defaultBlockState(), 3);
+            if(t[0] == 200) level.setBlock(motorPos, AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                    .setValue(com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING, Direction.EAST), 3);
         });
         postTick.add(() -> {
-            if(t[0] > 260) return;
+            if(t[0] > 320) return;
             var gearshift = (com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity) level.getBlockEntity(gearshiftPos);
             var shaft = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(shaftPos);
             var controller = (com.simibubi.create.content.kinetics.speedController.SpeedControllerBlockEntity) level.getBlockEntity(controllerPos);
