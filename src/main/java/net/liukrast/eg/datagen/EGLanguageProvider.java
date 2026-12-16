@@ -338,7 +338,7 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
                 "...and a §9Rose §9Quartz §9Port§r to read the result as a number",
                 "Open the menu to set the §9Min§r and the §9Max§r of the input range",
                 "Inputs at or below Min give §90§r...",
-                "...inputs in between are spread from 1 to 14...",
+                "...inputs in between are spread across the range...",
                 "...and inputs at or above Max give §915§r",
                 "Press §9Invert§r in the menu to turn the range upside down",
                 "Now Min gives 15 and Max gives 0"

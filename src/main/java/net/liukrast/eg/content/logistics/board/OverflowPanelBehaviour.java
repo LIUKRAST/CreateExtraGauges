@@ -52,6 +52,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements RangePanel, RenderFilterSlot {
+    private static final int IN_FLIGHT_TIMEOUT = 1200;
     private float start = 1000;
     private float stop = 500;
     private String address = "";
@@ -59,6 +60,8 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
     private boolean paused;
     private int stock;
     private int timer;
+    private int inFlight;
+    private long inFlightSince;
 
     public OverflowPanelBehaviour(PanelType<?> type, FactoryPanelBlockEntity be, FactoryPanelBlock.PanelSlot slot) {
         super(type, be, slot);
@@ -115,6 +118,11 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
         if(item.isEmpty() || network == null) return;
 
         int count = LogisticsManager.getSummaryOfNetwork(network, true).getCountOf(item);
+        long now = getWorld().getGameTime();
+        if(inFlight > 0) {
+            inFlight = Math.max(0, inFlight - Math.max(0, stock - count));
+            if(now - inFlightSince > IN_FLIGHT_TIMEOUT) inFlight = 0;
+        }
         boolean wasDraining = draining;
         if(count > start) draining = true;
         else if(count <= stop) draining = false;
@@ -125,7 +133,7 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
         }
 
         if(!draining || paused || address.isBlank()) return;
-        int excess = count - (int) Math.ceil(stop);
+        int excess = count - (int) Math.ceil(stop) - inFlight;
         if(excess <= 0) return;
         int amount = Math.min(excess, item.getMaxStackSize() * 9);
         PackageOrderWithCrafts order = PackageOrderWithCrafts.simple(List.of(new BigItemStack(item.copyWithCount(1), amount)));
@@ -133,6 +141,8 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
         for(PackagerBlockEntity packager : request.keySet())
             if(packager.isTooBusyFor(LogisticallyLinkedBehaviour.RequestType.RESTOCK)) return;
         LogisticsManager.performPackageRequests(request);
+        inFlight += amount;
+        inFlightSince = now;
     }
 
     @Override
@@ -161,6 +171,7 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
         stock = 0;
         draining = false;
         timer = 0;
+        inFlight = 0;
         blockEntity.notifyUpdate();
         notifyOutputs();
     }

@@ -91,9 +91,9 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
     @Override
     public @Nullable FactoryPanelConnection getRelayedConnection() {
         CornerPanelBehaviour other = pairBehaviour();
-        if(other == null) return null;
-        for(FactoryPanelConnection connection : other.targetedBy.values()) return connection;
-        return null;
+        if(other == null || other.targetedBy.size() != 1) return null;
+        if(!other.targetedByLinks.isEmpty() || !other.getTargetedByExtra().isEmpty()) return null;
+        return other.targetedBy.values().iterator().next();
     }
 
     @Override
@@ -123,6 +123,17 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
         if(values == null || values.isEmpty()) return Optional.empty();
         if(connection == DeployerPanelConnections.REDSTONE.get())
             return Optional.of((T) (Boolean) values.stream().anyMatch(Boolean.TRUE::equals));
+        if(values.size() == 1) return Optional.ofNullable(values.getFirst());
+        if(connection == DeployerPanelConnections.NUMBERS.get()) {
+            float sum = 0;
+            for(Object value : values) if(value instanceof Float number) sum += number;
+            return Optional.of((T) (Float) sum);
+        }
+        if(connection == DeployerPanelConnections.STRING.get()) {
+            StringBuilder text = new StringBuilder();
+            for(Object value : values) if(value != null) text.append(value);
+            return Optional.of((T) text.toString());
+        }
         return Optional.ofNullable(values.getFirst());
     }
 
@@ -147,7 +158,23 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
         }
         if(!level.isLoaded(pair.pos())) return;
         CornerPanelBehaviour other = pairBehaviour();
-        if(other == null || !getPanelPosition().equals(other.pair)) panelEntity().removePanel(slot);
+        if(other != null && getPanelPosition().equals(other.pair)) return;
+        if(!isTwin()) Block.popResource(level, getPos(), new ItemStack(getItem()));
+        panelEntity().removePanel(slot);
+    }
+
+    private boolean isTwin() {
+        return !drawsCable;
+    }
+
+    @Override
+    public List<ItemStack> getItemDrops() {
+        return isTwin() ? List.of() : super.getItemDrops();
+    }
+
+    @Override
+    public ItemStack getSneakWrenchDrop(Level level, BlockPos pos, Player player, List<ItemStack> excessDrops) {
+        return isTwin() ? ItemStack.EMPTY : super.getSneakWrenchDrop(level, pos, player, excessDrops);
     }
 
     @Override

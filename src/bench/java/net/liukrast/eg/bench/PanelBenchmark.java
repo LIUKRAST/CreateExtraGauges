@@ -36,6 +36,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -58,6 +59,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.TickEvent;
 
+import net.minecraft.world.phys.AABB;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -644,6 +646,58 @@ public final class PanelBenchmark {
         buildCornerSignal(level, "inner", new BlockPos(80, Y, 118), true);
         buildCornerStock(level, new BlockPos(100, Y, 118));
         buildCornerLever(level, new BlockPos(120, Y, 118));
+        buildCornerDrops(level, "support", new BlockPos(60, Y, 135), true);
+        buildCornerDrops(level, "twin", new BlockPos(80, Y, 135), false);
+        buildCornerSum(level, new BlockPos(100, Y, 135));
+    }
+
+    private static void buildCornerDrops(ServerLevel level, String name, BlockPos support, boolean breakSupport) {
+        CornerPanelBehaviour corner = placeCorner(level, support, false);
+        FactoryPanelPosition cornerPos = corner.getPanelPosition();
+        int[] t = {0};
+        int[] drops = {-1};
+        AABB area = new AABB(support).inflate(6);
+        preTick.add(() -> {
+            t[0]++;
+            if(t[0] != 40) return;
+            var live = (CornerPanelBehaviour) FactoryPanelBehaviour.at(level, cornerPos);
+            if(live == null || live.getPair() == null) return;
+            level.destroyBlock(breakSupport ? support : live.getPair().pos(), true);
+        });
+        postTick.add(() -> {
+            if(t[0] != 100) return;
+            drops[0] = level.getEntitiesOfClass(ItemEntity.class, area).stream()
+                    .filter(e -> e.getItem().is(EGItems.CORNER_GAUGE.get()))
+                    .mapToInt(e -> e.getItem().getCount()).sum();
+        });
+        sanityChecks.add(() -> report.add("  corner drops " + name + ": corner gauges dropped=" + drops[0] + (drops[0] == 1 ? " OK" : " MISMATCH")));
+    }
+
+    private static void buildCornerSum(ServerLevel level, BlockPos support) {
+        CornerPanelBehaviour corner = placeCorner(level, support, false);
+        var a = (ExpressionPanelBehaviour) placeCustomPanel(level, support.offset(0, -2, -6), FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get());
+        var b = (ExpressionPanelBehaviour) placeCustomPanel(level, support.offset(0, -2, -6), FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get());
+        a.setFilter("42");
+        b.setFilter("8");
+        corner.addConnection(a.getPanelPosition());
+        corner.addConnection(b.getPanelPosition());
+        FactoryPanelPosition cornerPos = corner.getPanelPosition();
+        DialPanelBehaviour[] dial = {null};
+        int[] t = {0};
+        String[] got = {"none"};
+        preTick.add(() -> {
+            t[0]++;
+            if(t[0] != 30) return;
+            var live = (CornerPanelBehaviour) FactoryPanelBehaviour.at(level, cornerPos);
+            if(live == null || live.getPair() == null) return;
+            dial[0] = (DialPanelBehaviour) placeCustomPanel(level, live.getPair().pos().offset(0, 0, 6).atY(Y - 2), FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.DIAL_GAUGE.get());
+            dial[0].setRange(0, 100, false, "");
+            dial[0].addConnection(live.getPair());
+        });
+        postTick.add(() -> {
+            if(t[0] == 80 && dial[0] != null) got[0] = dial[0].getDisplayLinkComponent(false).getString();
+        });
+        sanityChecks.add(() -> report.add("  corner sum: dial=" + got[0] + ("50".equals(got[0]) ? " OK" : " MISMATCH")));
     }
 
     private static CornerPanelBehaviour placeCorner(ServerLevel level, BlockPos support, boolean inner) {
