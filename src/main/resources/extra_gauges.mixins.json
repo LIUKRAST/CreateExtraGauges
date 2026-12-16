@@ -20,7 +20,9 @@
     "withfl.PackagerBlockEntityFLSendMixin",
     "withfl.BuiltInPackageBuilderMixin",
 	"PackageRepackageHelperMixin",
+	"SequencedGearshiftBlockEntityMixin",
 	"ServerboundConfigPacketMixin",
+	"SpeedControllerBlockEntityMixin",
     "ValueSettingsClientMixin",
     "ValueSettingsInputHandlerMixin"
   ],
