@@ -620,11 +620,17 @@ public final class PanelBenchmark {
             if(t[0] == 80) { angle.setFilter("45"); speed.setFilter("-9999"); }
             if(t[0] == 140) angle.setFilter("405");
             if(t[0] == 160) level.setBlock(motorPos, Blocks.AIR.defaultBlockState(), 3);
+            if(t[0] == 270) level.setBlock(gearshiftPos.above(), Blocks.AIR.defaultBlockState(), 3);
+            if(t[0] == 290) {
+                var again = placeCustomPanel(level, gearshiftPos.above(), FactoryPanelBlock.PanelSlot.TOP_LEFT, integerItem);
+                again.addConnection(angle.getPanelPosition());
+                angle.setFilter("90");
+            }
             if(t[0] == 200) level.setBlock(motorPos, AllBlocks.CREATIVE_MOTOR.getDefaultState()
                     .setValue(com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING, Direction.EAST), 3);
         });
         postTick.add(() -> {
-            if(t[0] > 320) return;
+            if(t[0] > 340) return;
             var gearshift = (com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity) level.getBlockEntity(gearshiftPos);
             var shaft = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(shaftPos);
             var controller = (com.simibubi.create.content.kinetics.speedController.SpeedControllerBlockEntity) level.getBlockEntity(controllerPos);
@@ -634,7 +640,7 @@ public final class PanelBenchmark {
             var cg = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(controlGearshift);
             String line = "controlGearshift=" + (cg == null ? "none" : cg.getSpeed()) + " motor=" + (motor == null ? "none" : motor.getSpeed()) + " idle=" + gearshift.isIdle() + " in=" + gearshift.getSpeed() + " state=" + gearshift.getBlockState().getValue(com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlock.STATE) + " shaft=" + shaft.getSpeed() + " controller=" + controller.targetSpeed.getValue()
                     + " angle=" + gearshift.saveWithoutMetadata(level.registryAccess()).getInt("extra_gauges$angle")
-                    + " kineticMode=" + ((net.liukrast.eg.content.logistics.board.IntPanelBehaviour) angleGauge).hasInteraction(net.liukrast.eg.content.logistics.board.IntPanelBehaviour.KINETIC);
+;
             if(log.isEmpty() || !log.getLast().endsWith(line)) log.add("t" + t[0] + " " + line);
         });
         sanityChecks.add(() -> report.add("  kinetic: " + String.join(" | ", log)));

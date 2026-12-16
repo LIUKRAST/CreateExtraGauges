@@ -41,7 +41,14 @@ public abstract class SequencedGearshiftBlockEntityMixin extends SplitShaftBlock
     private void tick(CallbackInfo ci) {
         if(level == null || level.isClientSide) return;
         Integer target = IntPanelBehaviour.attachedValue(level, worldPosition);
-        if(target == null || !isIdle() || getSpeed() == 0) return;
+        if(target == null) {
+            if(isIdle() && extra_gauges$angle != 0) {
+                extra_gauges$angle = 0;
+                setChanged();
+            }
+            return;
+        }
+        if(!isIdle() || getSpeed() == 0) return;
         int delta = target - extra_gauges$angle;
         if(delta == 0) return;
         extra_gauges$modifier = delta > 0 ? 1 : -1;
