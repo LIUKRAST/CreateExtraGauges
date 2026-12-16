@@ -14,5 +14,11 @@ Features
   - Sequenced Gearshift: the gauge value is a target angle in degrees. When it changes, the gearshift turns by the difference, forward or back (90 then 45 turns 90° forward, then 45° back). While the gauge is attached, the gearshift's own program and redstone input are ignored. If its input stops mid-turn, it only counts the degrees it actually turned and finishes the turn when the rotation comes back. Removing the gauge makes the current position the new 0°
 - Gauges can be named, and their inputs listed and disconnected from their menu, through Deployer. Expression and String Gauges show their expression or text when looked at, and the Wrench on a connection shows the name of its source ([#82](https://github.com/LIUKRAST/CreateExtraGauges/issues/82))
 
+Ponder
+- New Ponder scenes for the Dial, LED, Overflow, Nixie and Corner Gauges
+
 Fixes
 - The Filter Gauge switches to another matching item when the current one runs low, also when it feeds several Factory Gauges, such as Deployer setups. Before, it only switched if a single item type could cover every connected gauge at once, so with several gauges it often never switched
+
+Other changes
+- Requires Deployer 1.3.0
