@@ -12,7 +12,6 @@ import net.liukrast.deployer.lib.logistics.board.connection.PanelConnectionBuild
 import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
 import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPartialModels;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -176,19 +175,19 @@ public class NixiePanelBehaviour extends AbstractPanelBehaviour {
     }
 
     @Override
-    public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        easyWriteSafe(nbt, registries);
+    public void easyWrite(CompoundTag nbt, boolean clientPacket) {
+        easyWriteSafe(nbt);
         nbt.putString("Input", input);
         nbt.putString("Glyph", glyph);
     }
 
     @Override
-    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+    public void easyWriteSafe(CompoundTag nbt) {
         nbt.putInt("Axis", axis.ordinal());
     }
 
     @Override
-    public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
+    public void easyRead(CompoundTag nbt, boolean clientPacket) {
         axis = NixieAxis.byId(nbt.getInt("Axis"));
         input = nbt.getString("Input");
         glyph = nbt.getString("Glyph");

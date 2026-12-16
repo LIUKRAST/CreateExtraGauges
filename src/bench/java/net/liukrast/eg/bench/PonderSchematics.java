@@ -87,7 +87,7 @@ final class PonderSchematics {
         CompoundTag tag = template.save(new CompoundTag());
         try {
             Files.createDirectories(OUT);
-            NbtIo.writeCompressed(tag, OUT.resolve(name + ".nbt"));
+            NbtIo.writeCompressed(tag, OUT.resolve(name + ".nbt").toFile());
             report.add("  ponder schematic " + name + " saved");
         } catch (IOException e) {
             throw new RuntimeException(e);

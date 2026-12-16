@@ -5,7 +5,9 @@
       "conditions": {
         "items": [
           {
-            "items": "create:precision_mechanism"
+            "items": [
+              "create:precision_mechanism"
+            ]
           }
         ]
       },
@@ -20,13 +22,14 @@
   },
   "requirements": [
     [
-      "has_the_recipe",
-      "has_precision_mechanism"
+      "has_precision_mechanism",
+      "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
       "extra_gauges:overflow_gauge"
     ]
-  }
+  },
+  "sends_telemetry_event": false
 }

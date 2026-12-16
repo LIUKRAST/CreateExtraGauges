@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board;
 
+import com.simibubi.create.AllTags;
 import net.liukrast.eg.content.logistics.board.range.RangeFormat;
 import com.google.common.collect.Multimap;
 import com.simibubi.create.AllSoundEvents;
@@ -33,7 +34,6 @@ import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -44,8 +44,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.Tags;
 
 import java.util.List;
@@ -152,7 +152,7 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
             if(!client) LogisticallyLinkedBlockItem.assignFrequency(held, player, network);
             return;
         }
-        if(held.isEmpty() || held.is(Tags.Items.TOOLS_WRENCH) || (!getFilter().isEmpty() && !player.isShiftKeyDown())) {
+        if(held.isEmpty() || held.is(AllTags.AllItemTags.WRENCH.tag) || (!getFilter().isEmpty() && !player.isShiftKeyDown())) {
             super.onShortInteract(player, hand, side, hitResult, client);
             return;
         }
@@ -260,16 +260,16 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
     }
 
     @Override
-    public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        easyWriteSafe(nbt, registries);
+    public void easyWrite(CompoundTag nbt, boolean clientPacket) {
+        easyWriteSafe(nbt);
         nbt.putBoolean("Draining", draining);
         nbt.putBoolean("Paused", paused);
         nbt.putInt("Stock", stock);
     }
 
     @Override
-    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
-        nbt.put("Filter", getFilter().saveOptional(registries));
+    public void easyWriteSafe(CompoundTag nbt) {
+        nbt.put("Filter", getFilter().save(new CompoundTag()));
         nbt.putFloat("Start", start);
         nbt.putFloat("Stop", stop);
         nbt.putString("Address", address);
@@ -277,8 +277,8 @@ public class OverflowPanelBehaviour extends AbstractPanelBehaviour implements Ra
     }
 
     @Override
-    public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        filter = FilterItemStack.of(registries, nbt.getCompound("Filter"));
+    public void easyRead(CompoundTag nbt, boolean clientPacket) {
+        filter = FilterItemStack.of(nbt.getCompound("Filter"));
         start = nbt.contains("Start") ? nbt.getFloat("Start") : 1000;
         stop = nbt.contains("Stop") ? nbt.getFloat("Stop") : 500;
         address = nbt.getString("Address");

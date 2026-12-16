@@ -11,15 +11,14 @@ import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
 import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.Arrays;
 import java.util.List;
@@ -116,14 +115,14 @@ public class LedPanelBehaviour extends AbstractPanelBehaviour {
     }
 
     @Override
-    public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        easyWriteSafe(nbt, registries);
+    public void easyWrite(CompoundTag nbt, boolean clientPacket) {
+        easyWriteSafe(nbt);
         nbt.putFloat("Input", input);
         nbt.putInt("Color", color);
     }
 
     @Override
-    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+    public void easyWriteSafe(CompoundTag nbt) {
         nbt.putInt("Mode", mode.ordinal());
         nbt.putInt("OnColor", onColor);
         nbt.putInt("OffColor", offColor);
@@ -131,7 +130,7 @@ public class LedPanelBehaviour extends AbstractPanelBehaviour {
     }
 
     @Override
-    public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
+    public void easyRead(CompoundTag nbt, boolean clientPacket) {
         mode = LedMode.byId(nbt.getInt("Mode"));
         onColor = nbt.contains("OnColor") ? nbt.getInt("OnColor") : 0x00AA00;
         offColor = nbt.getInt("OffColor");

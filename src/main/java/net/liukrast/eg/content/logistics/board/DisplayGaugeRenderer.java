@@ -122,7 +122,7 @@ public class DisplayGaugeRenderer {
         Vec3 out = NixieGeometry.outward(state).normalize();
         ms.pushPose();
         ms.translate(center.x, center.y, center.z);
-        ms.mulPose(new Matrix4f(
+        ms.mulPoseMatrix(new Matrix4f(
                 (float) right.x, (float) right.y, (float) right.z, 0,
                 (float) up.x, (float) up.y, (float) up.z, 0,
                 (float) out.x, (float) out.y, (float) out.z, 0,
@@ -157,7 +157,7 @@ public class DisplayGaugeRenderer {
         Vec3 side = along.cross(out);
         ms.pushPose();
         ms.translate(center.x, center.y, center.z);
-        ms.mulPose(new Matrix4f(
+        ms.mulPoseMatrix(new Matrix4f(
                 (float) along.x, (float) along.y, (float) along.z, 0,
                 (float) out.x, (float) out.y, (float) out.z, 0,
                 (float) side.x, (float) side.y, (float) side.z, 0,

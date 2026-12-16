@@ -80,6 +80,6 @@ public class ExtraGaugesPonderPlugin implements PonderPlugin {
                 .add(EGItems.OVERFLOW_GAUGE.get())
                 .add(EGItems.NIXIE_GAUGE.get())
                 .add(EGItems.CORNER_GAUGE.get())
-                .add(EGBlocks.DISPLAY_COLLECTOR.asItem());
+                .add(EGBlocks.DISPLAY_COLLECTOR.get().asItem());
     }
 }

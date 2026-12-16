@@ -15,15 +15,14 @@ import net.liukrast.eg.content.logistics.board.range.RangePanelScreen;
 import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.List;
 
@@ -112,19 +111,19 @@ public class DialPanelBehaviour extends AbstractPanelBehaviour implements RangeP
     }
 
     @Override
-    public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        easyWriteSafe(nbt, registries);
+    public void easyWrite(CompoundTag nbt, boolean clientPacket) {
+        easyWriteSafe(nbt);
         nbt.putFloat("Value", value);
     }
 
     @Override
-    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+    public void easyWriteSafe(CompoundTag nbt) {
         nbt.putFloat("Min", min);
         nbt.putFloat("Max", max);
     }
 
     @Override
-    public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
+    public void easyRead(CompoundTag nbt, boolean clientPacket) {
         min = nbt.getFloat("Min");
         max = nbt.contains("Max") ? nbt.getFloat("Max") : 100;
         value = nbt.getFloat("Value");

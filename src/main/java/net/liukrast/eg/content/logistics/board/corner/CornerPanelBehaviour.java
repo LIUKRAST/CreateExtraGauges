@@ -1,5 +1,6 @@
 package net.liukrast.eg.content.logistics.board.corner;
 
+import com.simibubi.create.AllTags;
 import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
 import net.minecraft.util.Mth;
 import net.createmod.catnip.math.VecHelper;
@@ -22,7 +23,6 @@ import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPartialModels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.InteractionHand;
@@ -123,7 +123,7 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
         if(values == null || values.isEmpty()) return Optional.empty();
         if(connection == DeployerPanelConnections.REDSTONE.get())
             return Optional.of((T) (Boolean) values.stream().anyMatch(Boolean.TRUE::equals));
-        return Optional.ofNullable(values.getFirst());
+        return Optional.ofNullable(values.get(0));
     }
 
     private boolean hasInputOtherThan(FactoryPanelPosition from) {
@@ -186,7 +186,7 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
 
     @Override
     public void onShortInteract(Player player, InteractionHand hand, Direction side, BlockHitResult hitResult, boolean client) {
-        if(!player.getItemInHand(hand).is(Tags.Items.TOOLS_WRENCH) || player.isShiftKeyDown()) {
+        if(!player.getItemInHand(hand).is(AllTags.AllItemTags.WRENCH.tag) || player.isShiftKeyDown()) {
             super.onShortInteract(player, hand, side, hitResult, client);
             return;
         }
@@ -322,12 +322,12 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
     }
 
     @Override
-    public void easyWrite(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        easyWriteSafe(nbt, registries);
+    public void easyWrite(CompoundTag nbt, boolean clientPacket) {
+        easyWriteSafe(nbt);
     }
 
     @Override
-    public void easyWriteSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+    public void easyWriteSafe(CompoundTag nbt) {
         if(pair != null) {
             nbt.put("PairPos", NbtUtils.writeBlockPos(pair.pos()));
             nbt.putInt("PairSlot", pair.slot().ordinal());
@@ -339,10 +339,10 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
     }
 
     @Override
-    public void easyRead(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        pair = NbtUtils.readBlockPos(nbt, "PairPos")
-                .map(pos -> new FactoryPanelPosition(pos, FactoryPanelBlock.PanelSlot.values()[Math.floorMod(nbt.getInt("PairSlot"), 4)]))
-                .orElse(null);
+    public void easyRead(CompoundTag nbt, boolean clientPacket) {
+        pair = nbt.contains("PairPos")
+                ? new FactoryPanelPosition(NbtUtils.readBlockPos(nbt.getCompound("PairPos")), FactoryPanelBlock.PanelSlot.values()[Math.floorMod(nbt.getInt("PairSlot"), 4)])
+                : null;
         role = CornerRole.byId(nbt.getInt("Role"));
         toward = Direction.from3DDataValue(nbt.getInt("Toward"));
         preferSecondEdge = nbt.getBoolean("SecondEdge");

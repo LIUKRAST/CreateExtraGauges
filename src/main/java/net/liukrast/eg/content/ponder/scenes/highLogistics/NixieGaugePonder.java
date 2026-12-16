@@ -48,7 +48,7 @@ public class NixieGaugePonder implements Ponder {
 
         scene.world().showIndependentSection(util.select().position(first), Direction.WEST);
         scene.idle(40);
-        displayText(scene, row.getFirst(), Direction.EAST, 70, false);
+        displayText(scene, row.get(0), Direction.EAST, 70, false);
 
         scene.world().showIndependentSection(util.select().position(second), Direction.WEST);
         scene.idle(10);
@@ -59,7 +59,7 @@ public class NixieGaugePonder implements Ponder {
         scene.world().showIndependentSection(util.select().position(source.pos()), Direction.WEST);
         scene.idle(30);
         displayText(scene, source, Direction.EAST, 70, true);
-        addPanelConnection(scene, row.getFirst(), source);
+        addPanelConnection(scene, row.get(0), source);
         scene.idle(30);
         showValue(scene, getGaugeWorldCenter(source, Direction.EAST), 50);
         scene.idle(10);

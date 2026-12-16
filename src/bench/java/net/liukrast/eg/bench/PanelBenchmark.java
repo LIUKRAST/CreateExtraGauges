@@ -640,9 +640,9 @@ public final class PanelBenchmark {
             var cs = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(controlShaft);
             var cg = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(controlGearshift);
             String line = "controlGearshift=" + (cg == null ? "none" : cg.getSpeed()) + " motor=" + (motor == null ? "none" : motor.getSpeed()) + " idle=" + gearshift.isIdle() + " in=" + gearshift.getSpeed() + " state=" + gearshift.getBlockState().getValue(com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlock.STATE) + " shaft=" + shaft.getSpeed() + " controller=" + controller.targetSpeed.getValue()
-                    + " angle=" + gearshift.saveWithoutMetadata(level.registryAccess()).getInt("extra_gauges$angle")
+                    + " angle=" + gearshift.saveWithoutMetadata().getInt("extra_gauges$angle")
 ;
-            if(log.isEmpty() || !log.getLast().endsWith(line)) log.add("t" + t[0] + " " + line);
+            if(log.isEmpty() || !log.get(log.size() - 1).endsWith(line)) log.add("t" + t[0] + " " + line);
         });
         sanityChecks.add(() -> report.add("  kinetic: " + String.join(" | ", log)));
     }
@@ -657,11 +657,11 @@ public final class PanelBenchmark {
         source.setCustomName("  Engine throttle with a very long name that goes on  ");
         sanityChecks.add(() -> {
             CompoundTag tag = new CompoundTag();
-            source.write(tag, level.registryAccess(), false);
+            source.write(tag, false);
             source.setCustomName("");
-            source.read(tag, level.registryAccess(), false);
+            source.read(tag, false);
             CompoundTag safe = new CompoundTag();
-            source.writeSafe(safe, level.registryAccess());
+            source.writeSafe(safe);
             String name = source.getCustomName();
             List<MutableComponent> tip = new ArrayList<>();
             target.addHoverInformation(tip);

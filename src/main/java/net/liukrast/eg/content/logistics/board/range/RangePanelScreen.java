@@ -7,7 +7,7 @@ import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
-import net.createmod.catnip.platform.CatnipServices;
+import net.liukrast.deployer.lib.network.Network;
 import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
 import net.liukrast.deployer.lib.logistics.board.screen.BasicPanelScreen;
 import net.liukrast.eg.content.logistics.board.StringPanelScreen;
@@ -150,22 +150,22 @@ public class RangePanelScreen<T extends AbstractPanelBehaviour & RangePanel> ext
 
     private static List<Component> lines(Component header, @Nullable Component hint, @Nullable Component footer) {
         List<Component> lines = new ArrayList<>();
-        lines.add(header.copy().withColor(ScrollInput.HEADER_RGB.getRGB()));
+        lines.add(header.copy().withStyle(s -> s.withColor(ScrollInput.HEADER_RGB.getRGB())));
         if(hint != null && !hint.getString().isEmpty()) lines.add(hint.copy().withStyle(ChatFormatting.GRAY));
         if(footer != null) lines.add(footer);
         return lines;
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         for(EditBox box : new EditBox[]{upperBox, lowerBox}) {
             if(box == null || !overNumberRow(box.getY() - 7, (int) mouseX, (int) mouseY)) continue;
             float step = Screen.hasControlDown() ? 100 : Screen.hasShiftDown() ? 10 : 1;
             box.setValue(format(parse(box.getValue(), 0) + (float) Math.signum(scrollY) * step));
             return true;
         }
-        if(textBox != null && textBox.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        if(textBox != null && textBox.mouseScrolled(mouseX, mouseY, scrollY)) return true;
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     private static float parse(String value, float fallback) {
@@ -182,7 +182,7 @@ public class RangePanelScreen<T extends AbstractPanelBehaviour & RangePanel> ext
         float upper = parse(upperBox.getValue(), behaviour.getUpper());
         float lower = parse(lowerBox.getValue(), behaviour.getLower());
         String text = textBox == null ? "" : textBox.getValue();
-        CatnipServices.NETWORK.sendToServer(new RangePanelUpdatePacket(behaviour.getPanelPosition(), lower, upper, inverted, text));
+        Network.sendToServer(new RangePanelUpdatePacket(behaviour.getPanelPosition(), lower, upper, inverted, text));
         super.onConfirm();
     }
 }

@@ -3,7 +3,7 @@ package net.liukrast.eg.content.logistics.board.led;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import net.createmod.catnip.platform.CatnipServices;
+import net.liukrast.deployer.lib.network.Network;
 import net.liukrast.deployer.lib.logistics.board.screen.BasicPanelScreen;
 import net.liukrast.eg.networking.LedPanelUpdatePacket;
 import net.minecraft.client.gui.GuiGraphics;
@@ -114,7 +114,7 @@ public class LedPanelScreen extends BasicPanelScreen<LedPanelBehaviour> {
             remove.withCallback(() -> {
                 if(states.size() <= 1) return;
                 storeBoxes();
-                states.removeLast();
+                states.remove(states.size() - 1);
                 rebuild = true;
             });
             remove.setToolTip(Component.translatable("extra_gauges.gui.led_panel.remove_state"));
@@ -180,19 +180,19 @@ public class LedPanelScreen extends BasicPanelScreen<LedPanelBehaviour> {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if(isOverMode(mouseX, mouseY) && scrollY != 0) {
             cycleMode(scrollY > 0 ? -1 : 1);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     @Override
     public void onConfirm() {
         storeBoxes();
         int[] stateColors = states.stream().mapToInt(s -> parse(s, 0)).toArray();
-        CatnipServices.NETWORK.sendToServer(new LedPanelUpdatePacket(behaviour.getPanelPosition(), mode.ordinal(),
+        Network.sendToServer(new LedPanelUpdatePacket(behaviour.getPanelPosition(), mode.ordinal(),
                 parse(colors.get(0), behaviour.getOnColor()), parse(colors.get(1), behaviour.getOffColor()), stateColors));
         super.onConfirm();
     }

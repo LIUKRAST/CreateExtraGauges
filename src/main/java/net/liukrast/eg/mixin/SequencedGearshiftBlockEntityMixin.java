@@ -7,7 +7,6 @@ import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGear
 import com.simibubi.create.content.kinetics.transmission.sequencer.SequencerInstructions;
 import net.liukrast.eg.content.logistics.board.IntPanelBehaviour;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,8 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
+import java.util.Vector;
 
-@Mixin(SequencedGearshiftBlockEntity.class)
+@Mixin(value = SequencedGearshiftBlockEntity.class, remap = false)
 public abstract class SequencedGearshiftBlockEntityMixin extends SplitShaftBlockEntity {
     @Shadow int currentInstruction;
     @Shadow float currentInstructionProgress;
@@ -89,21 +89,21 @@ public abstract class SequencedGearshiftBlockEntityMixin extends SplitShaftBlock
     }
 
     @Inject(method = "write", at = @At("TAIL"))
-    private void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
+    private void write(CompoundTag compound, boolean clientPacket, CallbackInfo ci) {
         compound.putInt("extra_gauges$angle", extra_gauges$angle);
         if(extra_gauges$turn == null) return;
-        compound.put("extra_gauges$turn", Instruction.serializeAll(List.of(extra_gauges$turn)));
+        compound.put("extra_gauges$turn", Instruction.serializeAll(new Vector<>(List.of(extra_gauges$turn))));
         compound.putInt("extra_gauges$modifier", extra_gauges$modifier);
         compound.putInt("extra_gauges$amount", extra_gauges$amount);
     }
 
     @Inject(method = "read", at = @At("TAIL"))
-    private void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
+    private void read(CompoundTag compound, boolean clientPacket, CallbackInfo ci) {
         extra_gauges$angle = compound.getInt("extra_gauges$angle");
         extra_gauges$modifier = compound.getInt("extra_gauges$modifier");
         extra_gauges$amount = compound.getInt("extra_gauges$amount");
         extra_gauges$turn = compound.contains("extra_gauges$turn")
-                ? Instruction.deserializeAll(compound.getList("extra_gauges$turn", 10)).getFirst()
+                ? Instruction.deserializeAll(compound.getList("extra_gauges$turn", 10)).get(0)
                 : null;
     }
 }

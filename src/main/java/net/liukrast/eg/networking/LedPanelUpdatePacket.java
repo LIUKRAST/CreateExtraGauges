@@ -6,14 +6,15 @@ import net.liukrast.eg.content.logistics.board.led.LedMode;
 import net.liukrast.eg.content.logistics.board.led.LedPanelBehaviour;
 import net.liukrast.eg.registry.EGPackets;
 import net.liukrast.eg.registry.EGPanels;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import net.liukrast.deployer.lib.network.codec.ByteBufCodecs;
+import net.liukrast.deployer.lib.network.codec.StreamCodec;
+import net.liukrast.deployer.lib.network.codec.StreamCodecs;
 import net.minecraft.server.level.ServerPlayer;
 
 public class LedPanelUpdatePacket extends PanelConfigurationPacket<LedPanelBehaviour> {
-    public static final StreamCodec<RegistryFriendlyByteBuf, LedPanelUpdatePacket> STREAM_CODEC = StreamCodec.composite(
-            FactoryPanelPosition.STREAM_CODEC, packet -> packet.position,
+    public static final StreamCodec<FriendlyByteBuf, LedPanelUpdatePacket> STREAM_CODEC = StreamCodec.composite(
+            StreamCodecs.FACTORY_PANEL_POSITION, packet -> packet.position,
             ByteBufCodecs.VAR_INT, packet -> packet.mode,
             ByteBufCodecs.INT, packet -> packet.onColor,
             ByteBufCodecs.INT, packet -> packet.offColor,
