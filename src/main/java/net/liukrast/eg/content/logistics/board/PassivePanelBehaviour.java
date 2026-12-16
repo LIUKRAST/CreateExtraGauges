@@ -75,7 +75,10 @@ public class PassivePanelBehaviour extends OrderingPanelBehaviour implements Wid
     @Override
     public void tick() {
         int needed = 0;
-        if(getWorld().isClientSide()) return;
+        if(getWorld().isClientSide()) {
+            super.tick();
+            return;
+        }
         for(var panelPos : targeting) {
             var panel = at(getWorld(), panelPos);
             if(panel == null || panel.satisfied || panel.promisedSatisfied) continue;
