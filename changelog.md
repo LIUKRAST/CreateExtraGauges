@@ -22,3 +22,4 @@ Fixes
 
 Other changes
 - Requires Deployer 1.3.0
+- Updated Traditional Chinese localisation
