@@ -125,6 +125,8 @@
   "extra_gauges.gui.variable_connection.info_header": "Selected connection",
   "extra_gauges.gui.variable_connection.name": "Variable:",
   "extra_gauges.gui.variable_connection.source": "From:",
+  "extra_gauges.integer_gauge.control_angle": "Controls the attached Gearshift angle: %s°",
+  "extra_gauges.integer_gauge.control_speed": "Controls the attached Speed Controller: %s RPM",
   "extra_gauges.overflow_panel.draining": "(sending the excess)",
   "extra_gauges.overflow_panel.no_item": "Click with an item to set it",
   "extra_gauges.ponder.comparator_gauge.header": "Compare numbers with the comparator gauge",
