@@ -1,8 +1,10 @@
 package net.liukrast.eg;
 
 import net.liukrast.deployer.lib.helper.Constants;
+import net.liukrast.deployer.lib.logistics.board.connection.LinkedPositions;
 import net.liukrast.eg.api.ExpressionFunctionDefinition;
 import net.liukrast.eg.api.ExpressionFunctions;
+import net.liukrast.eg.content.logistics.board.corner.CornerPanelBehaviour;
 import net.liukrast.eg.datagen.*;
 import net.liukrast.eg.registry.*;
 import net.minecraft.data.DataGenerator;
@@ -42,6 +44,7 @@ public class ExtraGauges {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ExtraGaugesConfig.SPEC);
         EGPackets.register();
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> EGClient.init(modEventBus));
+        LinkedPositions.register(CornerPanelBehaviour::remapPair);
     }
 
     private void gatherData(GatherDataEvent event) {

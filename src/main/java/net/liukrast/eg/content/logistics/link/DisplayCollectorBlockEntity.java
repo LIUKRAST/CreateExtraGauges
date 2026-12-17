@@ -8,7 +8,6 @@ import net.liukrast.deployer.lib.logistics.board.connection.AbstractPanelSupport
 import net.liukrast.deployer.lib.logistics.board.connection.PanelConnectionBuilder;
 import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
 import net.liukrast.eg.ExtraGauges;
-import net.liukrast.eg.mixinExtension.DCFinder;
 import net.liukrast.eg.registry.EGBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -19,10 +18,12 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nonnull;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class DisplayCollectorBlockEntity extends DisplayLinkBlockEntity {
     private Component component = Component.empty();
+    private @Nullable BlockPos indexedSource;
     public DisplayCollectorBlockEntity(BlockPos pos, BlockState state) {
         super(EGBlockEntityTypes.DISPLAY_COLLECTOR.get(), pos, state);
     }
@@ -83,12 +84,28 @@ public class DisplayCollectorBlockEntity extends DisplayLinkBlockEntity {
     @Override
     public void onLoad() {
         super.onLoad();
-        if(level == null) return;
-        var be = this.level.getBlockEntity(getSourcePosition());
-        if(!(be instanceof DCFinder finder)) return;
-        var set = finder.extra_gauges$targetingDisplayCollectors();
-        if(set.contains(getBlockPos())) return;
-        set.add(getBlockPos());
-        be.setChanged();
+        updateIndex();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        updateIndex();
+    }
+
+    @Override
+    public void invalidate() {
+        super.invalidate();
+        if (level != null && indexedSource != null) DisplayCollectorIndex.remove(level, indexedSource, worldPosition);
+        indexedSource = null;
+    }
+
+    private void updateIndex() {
+        if (level == null || level.isClientSide) return;
+        BlockPos source = getSourcePosition();
+        if (source.equals(indexedSource)) return;
+        if (indexedSource != null) DisplayCollectorIndex.remove(level, indexedSource, worldPosition);
+        indexedSource = source.equals(worldPosition) ? null : source.immutable();
+        if (indexedSource != null) DisplayCollectorIndex.add(level, indexedSource, worldPosition);
     }
 }

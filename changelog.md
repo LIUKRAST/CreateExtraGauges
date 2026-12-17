@@ -19,6 +19,9 @@ Ponder
 
 Fixes
 - The Filter Gauge switches to another matching item when the current one runs low, also when it feeds several Factory Gauges, such as Deployer setups. Before, it only switched if a single item type could cover every connected gauge at once, so with several gauges it often never switched
+- Display Collectors update right away when any source they read from changes, not only Belt Tunnels, and no longer lose their source after a restart. Based on the Extra Gauges fork by jetstrike
+- Corner Gauges keep their twin when copied with a schematic
+- Dedicated servers no longer load two client-only mixins
 
 Other changes
 - Requires Deployer 1.3.0

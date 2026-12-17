@@ -9,12 +9,10 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "extra_gauges.refmap.json",
   "mixins": [
-	"BeltTunnelBlockEntityMixin",
     "ContraptionMixin",
 	"DisplayLinkBlockMixin",
 	"FactoryPanelBehaviourMixin",
     "LinkHandlerMixin",
-    "LinkRendererMixin",
 	"PackagerBlockEntityMixin",
     "withoutfl.PackagerBlockEntitySendMixin",
     "withfl.PackagerBlockEntityFLSendMixin",
@@ -22,13 +20,14 @@
 	"PackageRepackageHelperMixin",
 	"SequencedGearshiftBlockEntityMixin",
 	"ServerboundConfigPacketMixin",
-    "ValueSettingsClientMixin",
     "ValueSettingsInputHandlerMixin"
   ],
   "client": [
 	"ClickToLinkBlockItemMixin",
 	"EditBoxMixin",
-	"FactoryPanelScreenMixin"
+	"FactoryPanelScreenMixin",
+	"LinkRendererMixin",
+	"ValueSettingsClientMixin"
   ],
   "injectors": {
 	"defaultRequire": 1

@@ -21,6 +21,7 @@ import net.liukrast.deployer.lib.registry.DeployerRegistries;
 import net.liukrast.eg.content.logistics.board.nixie.NixieGeometry;
 import net.liukrast.eg.registry.EGItems;
 import net.liukrast.eg.registry.EGPartialModels;
+import net.liukrast.deployer.lib.logistics.board.connection.LinkedPositions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -41,6 +42,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.Set;
 
 public class CornerPanelBehaviour extends AbstractPanelBehaviour implements PanelRelay {
@@ -276,6 +278,16 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
             if(nearest(arrow) == toward) return rotation;
         }
         return 0;
+    }
+
+    public static boolean remapPair(CompoundTag blockEntityTag, Function<BlockPos, @Nullable BlockPos> map) {
+        boolean[] found = {false};
+        LinkedPositions.forEachPanel(blockEntityTag, panel -> {
+            if (!LinkedPositions.remapPos(panel, "PairPos", map)) return;
+            found[0] = true;
+            if (!panel.contains("PairPos")) panel.remove("PairSlot");
+        });
+        return found[0];
     }
 
     private static BlockState panelState(Direction facing, Direction otherFacing) {
