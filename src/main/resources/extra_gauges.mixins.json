@@ -8,12 +8,10 @@
   "package": "net.liukrast.eg.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-	"BeltTunnelBlockEntityMixin",
     "ContraptionMixin",
 	"DisplayLinkBlockMixin",
 	"FactoryPanelBehaviourMixin",
     "LinkHandlerMixin",
-    "LinkRendererMixin",
 	"PackagerBlockEntityMixin",
     "withoutfl.PackagerBlockEntitySendMixin",
     "withfl.PackagerBlockEntityFLSendMixin",
@@ -21,12 +19,13 @@
 	"PackageRepackageHelperMixin",
 	"SequencedGearshiftBlockEntityMixin",
 	"ServerboundConfigPacketMixin",
-    "ValueSettingsClientMixin",
     "ValueSettingsInputHandlerMixin"
   ],
   "client": [
 	"ClickToLinkBlockItemMixin",
-	"FactoryPanelScreenMixin"
+	"FactoryPanelScreenMixin",
+	"LinkRendererMixin",
+	"ValueSettingsClientMixin"
   ],
   "injectors": {
 	"defaultRequire": 1
