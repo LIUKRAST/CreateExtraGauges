@@ -33,6 +33,7 @@
   "expression_gauge.info.line_1": "Ogni connessione in entrata nel misuratore",
   "expression_gauge.info.line_2": "è un numero unico che puoi usare nelle tue equazioni.",
   "expression_gauge.info.line_3": "Passa sopra una connessione con una chiave inglese per vedere di quale variabile si tratta",
+  "expression_gauge.variable.value": "Valore: %s",
   "expression_gauge.info.title": "Cosa sono le variabili?",
   "extra_gauges.counter_panel.no_limit": "Nessun limite",
   "extra_gauges.counter_panel.threshold": "Soglia",

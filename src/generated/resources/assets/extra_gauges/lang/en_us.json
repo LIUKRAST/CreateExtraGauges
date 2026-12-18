@@ -85,6 +85,7 @@
   "expression_gauge.info.line_3": "Hover a connection with a wrench to see what variable you're looking at",
   "expression_gauge.info.open_index": "Click to open the function index",
   "expression_gauge.info.title": "What are variables?",
+  "expression_gauge.variable.value": "Value: %s",
   "extra_gauges.counter_panel.no_limit": "No limit",
   "extra_gauges.counter_panel.threshold": "Threshold",
   "extra_gauges.gui.dial_panel.max": "Max",

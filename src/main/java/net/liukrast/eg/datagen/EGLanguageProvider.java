@@ -75,6 +75,7 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("extra_gauges.gui.string_panel.order", "Order:");
         add("extra_gauges.gui.string_panel.order.empty", "Connect text inputs to choose their order");
         add("extra_gauges.gui.string_panel.order.drag", "Drag to change the order");
+        add("expression_gauge.variable.value", "Value: %s");
         add("expression_gauge.info.open_index", "Click to open the function index");
         add("expression_gauge.function_index.title", "Function Index");
         add("expression_gauge.function_index.operators", "Operators: + - * / % ^");
