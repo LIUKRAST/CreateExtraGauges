@@ -30,7 +30,9 @@ public class ExtraGaugesPonderPlugin implements PonderPlugin {
                 .addPonder(new LogicGaugePonder());
         HELPER.forComponents(EGItems.INT_GAUGE.get())
                 .addPonder(new IntGaugePonder())
-                .addPonder(new IntGaugeMemoryPonder());
+                .addPonder(new IntGaugeMemoryPonder())
+                .addPonder(new IntGaugeSpeedControllerPonder())
+                .addPonder(new IntGaugeSequencedGearshiftPonder());
         HELPER.forComponents(EGItems.COMPARATOR_GAUGE.get())
                 .addPonder(new ComparatorGaugePonder());
         HELPER.forComponents(EGItems.COUNTER_GAUGE.get())
@@ -60,6 +62,10 @@ public class ExtraGaugesPonderPlugin implements PonderPlugin {
                 .addPonder(ext);
         HELPER.forComponents(AllBlocks.FACTORY_GAUGE.get().asItem())
                 .addPonder(ext);
+        HELPER.forComponents(AllBlocks.ROTATION_SPEED_CONTROLLER.asItem())
+                .addPonder(new IntGaugeSpeedControllerPonder());
+        HELPER.forComponents(AllBlocks.SEQUENCED_GEARSHIFT.asItem())
+                .addPonder(new IntGaugeSequencedGearshiftPonder());
     }
 
     @Override

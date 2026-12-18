@@ -380,6 +380,22 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         );
 
         createPonder(
+                "integer_gauge_speed_controller", "Controlling a Rotation Speed Controller with the Integer Gauge",
+                "When placing an Integer Gauge on a Rotation Speed Controller...",
+                "...it will start controlling it",
+                "Connect an integer output...",
+                "...and the Integer Gauge will change the rotation speed"
+        );
+
+        createPonder(
+                "integer_gauge_sequenced_gearshift", "Controlling a Sequenced Gearshift with the Integer Gauge",
+                "When placing an Integer Gauge on a Sequenced Gearshift...",
+                "...it will start controlling it",
+                "Connect an integer output...",
+                "...and the Integer Gauge will change the angle"
+        );
+
+        createPonder(
                 "corner_gauge", "Turning corners with the Corner Gauge",
                 "Gauge connections can't reach around the edge of a block",
                 "Place a Corner Gauge next to an edge...",

@@ -16,7 +16,7 @@ Features
 - Gauges can be named, and their inputs listed and disconnected from their menu, through Deployer. Expression and String Gauges show their expression or text when looked at, and the Wrench on a connection shows the name of its source ([#82](https://github.com/LIUKRAST/CreateExtraGauges/issues/82))
 
 Ponder
-- New Ponder scenes for the Dial, LED, Overflow, Nixie and Corner Gauges
+- New Ponder scenes for the Dial, LED, Overflow, Nixie and Corner Gauges, and for the Integer Gauge controlling Rotation Speed Controllers and Sequenced Gearshifts (also listed on those two blocks)
 
 Fixes
 - The Filter Gauge switches to another matching item when the current one runs low, also when it feeds several Factory Gauges, such as Deployer setups. Before, it only switched if a single item type could cover every connected gauge at once, so with several gauges it often never switched
