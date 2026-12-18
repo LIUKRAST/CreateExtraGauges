@@ -12,6 +12,7 @@ Features
 - Integer Gauges control Rotation Speed Controllers and Sequenced Gearshifts: place one directly on the block and it switches to a different look, without the mode box, and shows what it controls when looked at. Connect other gauges to it as usual ([#85](https://github.com/LIUKRAST/CreateExtraGauges/issues/85)):
   - Rotation Speed Controller: the gauge value is the target speed, within the server's speed limit
   - Sequenced Gearshift: the gauge value is a target angle in degrees. When it changes, the gearshift turns by the difference, forward or back (90 then 45 turns 90° forward, then 45° back). While the gauge is attached, the gearshift's own program and redstone input are ignored. If its input stops mid-turn, it only counts the degrees it actually turned and finishes the turn when the rotation comes back. Removing the gauge makes the current position the new 0°
+- Expression Gauge: hover a variable letter in its menu to see the gauge it comes from, by its name, and its current value. Name the source gauges to tell the variables apart ([#133](https://github.com/LIUKRAST/CreateExtraGauges/issues/133))
 - Gauges can be named, and their inputs listed and disconnected from their menu, through Deployer. Expression and String Gauges show their expression or text when looked at, and the Wrench on a connection shows the name of its source ([#82](https://github.com/LIUKRAST/CreateExtraGauges/issues/82))
 
 Ponder

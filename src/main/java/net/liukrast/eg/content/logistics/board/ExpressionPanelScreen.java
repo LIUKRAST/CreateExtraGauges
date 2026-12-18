@@ -3,7 +3,11 @@ package net.liukrast.eg.content.logistics.board;
 import net.createmod.catnip.config.ui.BaseConfigScreen;
 import net.createmod.catnip.gui.ScreenOpener;
 import net.createmod.catnip.platform.CatnipServices;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection;
+import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
 import net.liukrast.deployer.lib.logistics.board.screen.BasicPanelScreen;
+import net.liukrast.deployer.lib.registry.DeployerPanelConnections;
 import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.api.ExpressionFunctions;
 import net.liukrast.eg.networking.ExpressionPanelUpdatePacket;
@@ -19,6 +23,8 @@ import net.objecthunter.exp4j.Expression;
 import net.objecthunter.exp4j.ExpressionBuilder;
 import org.jetbrains.annotations.NotNull;
 
+import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,11 +36,49 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
 
     private EditBox expressionBox;
     private final char[] variables;
+    /** Source of each variable, same order as {@link #variables}: tooltip lines shown when hovering its letter */
+    private final List<List<Component>> variableTooltips = new ArrayList<>();
+    private static final DecimalFormat VALUE_FORMAT = new DecimalFormat("0.##");
     private String error = null;
 
     public ExpressionPanelScreen(ExpressionPanelBehaviour behaviour) {
         super(behaviour);
         variables = behaviour.getInputs();
+        collectVariableSources();
+    }
+
+    private void collectVariableSources() {
+        variableTooltips.clear();
+        var inputs = behaviour.getAllValuesWithSource(DeployerPanelConnections.NUMBERS.get());
+        if(inputs == null) return;
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for(var input : inputs) {
+            char letter = (char)('a' + input.connection().amount);
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.literal(String.valueOf(letter)).withStyle(BaseConfigScreen.COLOR_TITLE_C.asStyle()));
+            lines.add(sourceName(level, input.connection()).copy().withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("expression_gauge.variable.value", VALUE_FORMAT.format(input.value())).withStyle(ChatFormatting.DARK_GRAY));
+            variableTooltips.add(lines);
+        }
+    }
+
+    private static Component sourceName(net.minecraft.client.multiplayer.ClientLevel level, FactoryPanelConnection connection) {
+        if(level == null) return Component.empty();
+        FactoryPanelBehaviour source = FactoryPanelBehaviour.at(level, connection.from);
+        if(source instanceof AbstractPanelBehaviour panel) return panel.getPanelName();
+        if(source != null && !source.getFilter().isEmpty()) return source.getFilter().getHoverName();
+        if(source != null) return com.simibubi.create.AllBlocks.FACTORY_GAUGE.get().getName();
+        return level.getBlockState(connection.from.pos()).getBlock().getName();
+    }
+
+    private int variableAt(double mouseX, double mouseY) {
+        int y = guiTop + 70;
+        if(mouseY < y || mouseY > y + 16) return -1;
+        for(int i = 0; i < variables.length; i++) {
+            int x = guiLeft + 68 + i * 12;
+            if(mouseX >= x && mouseX <= x + 10) return i;
+        }
+        return -1;
     }
 
     @Override
@@ -103,6 +147,9 @@ public class ExpressionPanelScreen extends BasicPanelScreen<ExpressionPanelBehav
                     Component.translatable("expression_gauge.info.line_3").withStyle(ChatFormatting.DARK_GRAY),
                     Component.translatable("expression_gauge.info.open_index").withStyle(ChatFormatting.GOLD)
             ), Optional.empty(), mouseX, mouseY);
+        int hovered = variableAt(mouseX, mouseY);
+        if(hovered >= 0 && hovered < variableTooltips.size())
+            graphics.renderComponentTooltip(font, variableTooltips.get(hovered), mouseX, mouseY);
 
         // Render error
         if (error == null) return;
