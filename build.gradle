@@ -156,6 +156,12 @@ dependencies {
 
     implementation("net.liukrast:deployer-1.21.1:${deployer_version}")
     compileOnly("net.liukrast:constants_manager-${minecraft_version}:${constants_manager_version}")
+    compileOnly("net.liukrast:compat_manager-${minecraft_version}:${compat_manager_version}")
+
+    compileOnly("maven.modrinth:create-factory-controller:${factory_controller_version}") { transitive = false }
+    if (project.findProperty("withCFC") == "true") {
+        localRuntime("maven.modrinth:create-factory-controller:${factory_controller_version}") { transitive = false }
+    }
 
     // compile against the JEI API but do not include it at runtime
     compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}")
