@@ -24,6 +24,8 @@
   "comparator_gauge.mode.less": "Input is less than constant",
   "comparator_gauge.mode.less_equals": "Input is less than or equals constant",
   "comparator_gauge.mode.static": "STATIC (Compares a static value to sum of inputs)",
+  "create.corner_panel.already_input": "This side receives a connection: connect from the other side of the corner",
+  "create.corner_panel.already_output": "This side sends a connection: connect to the other side of the corner",
   "create.display_collector.set": "Source position selected",
   "create.display_collector.success": "Successfully bound to source position",
   "create.logistics.comparator_value": "Select the comparator mode",

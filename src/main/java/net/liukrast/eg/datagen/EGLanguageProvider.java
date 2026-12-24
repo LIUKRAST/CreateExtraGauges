@@ -124,6 +124,8 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("expression_gauge.function.tanh", "Hyperbolic tangent of x");
 
         add("create.string_panel.input_in_rewrite_mode", "Input gauge cannot be in rewrite mode");
+        add("create.corner_panel.already_input", "This side receives a connection: connect from the other side of the corner");
+        add("create.corner_panel.already_output", "This side sends a connection: connect to the other side of the corner");
         add("create.display_collector.set", "Source position selected");
         add("create.display_collector.success", "Successfully bound to source position");
 

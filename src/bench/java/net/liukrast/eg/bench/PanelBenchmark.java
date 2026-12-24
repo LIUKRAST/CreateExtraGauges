@@ -73,8 +73,8 @@ public final class PanelBenchmark {
     private static final String SCENARIO = System.getProperty("eg.bench.scenario", "stock");
     private static final String LABEL = System.getProperty("eg.bench.label", "unlabeled");
     private static final Path OUTPUT = Path.of(System.getProperty("eg.bench.out", "bench-results.txt"));
-    private static final int WARMUP_TICKS = 200;
-    private static final int MEASURED_TICKS = 1200;
+    private static final int WARMUP_TICKS = Integer.getInteger("eg.bench.warmup", 200);
+    private static final int MEASURED_TICKS = Integer.getInteger("eg.bench.ticks", 1200);
     private static final int Y = -60;
     private static final UUID NETWORK = UUID.nameUUIDFromBytes("eg-bench".getBytes());
 
@@ -749,6 +749,70 @@ public final class PanelBenchmark {
         buildCornerDrops(level, "support", new BlockPos(60, Y, 135), true);
         buildCornerDrops(level, "twin", new BlockPos(80, Y, 135), false);
         buildCornerSingleInput(level, new BlockPos(100, Y, 135));
+        buildCornerSides(level, new BlockPos(120, Y, 135));
+        checkReadWithoutLevel(level);
+    }
+
+    private static void checkReadWithoutLevel(ServerLevel level) {
+        BlockPos pos = new BlockPos(60, Y, 100);
+        var dial = (DialPanelBehaviour) placeCustomPanel(level, pos, FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.DIAL_GAUGE.get());
+        var tag = dial.blockEntity.saveWithFullMetadata(level.registryAccess());
+        var read = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(pos, dial.blockEntity.getBlockState(), tag, level.registryAccess());
+        boolean ok = read instanceof FactoryPanelBlockEntity be && be.panels.get(FactoryPanelBlock.PanelSlot.TOP_LEFT) instanceof DialPanelBehaviour panel
+                && panel.isActive() && be.getAllBehaviours().contains(panel);
+        report.add("  read without level:" + (ok ? " OK" : " MISMATCH"));
+    }
+
+    private static void buildCornerSides(ServerLevel level, BlockPos support) {
+        CornerPanelBehaviour corner = placeCorner(level, support, false);
+        FactoryPanelPosition cornerPos = corner.getPanelPosition();
+        var item = (PanelBlockItem) EGItems.EXPRESSION_GAUGE.get();
+        var a = (ExpressionPanelBehaviour) placeCustomPanel(level, support.offset(0, -2, -6), FactoryPanelBlock.PanelSlot.TOP_LEFT, item);
+        var b = (ExpressionPanelBehaviour) placeCustomPanel(level, support.offset(0, -2, -6), FactoryPanelBlock.PanelSlot.TOP_RIGHT, item);
+        a.setFilter("42");
+        b.setFilter("8");
+        int[] t = {0};
+        List<String> failed = new ArrayList<>();
+        boolean[] ran = {false};
+        preTick.add(() -> {
+            if(++t[0] != 30) return;
+            var in = (CornerPanelBehaviour) FactoryPanelBehaviour.at(level, cornerPos);
+            var out = (CornerPanelBehaviour) FactoryPanelBehaviour.at(level, in.getPair());
+            BlockPos dialPos = out.getPos().offset(0, 0, 6).atY(Y - 2);
+            var dial = (DialPanelBehaviour) placeCustomPanel(level, dialPos, FactoryPanelBlock.PanelSlot.TOP_LEFT, (PanelBlockItem) EGItems.DIAL_GAUGE.get());
+            var second = (DialPanelBehaviour) placeCustomPanel(level, dialPos, FactoryPanelBlock.PanelSlot.TOP_RIGHT, (PanelBlockItem) EGItems.DIAL_GAUGE.get());
+            dial.addConnection(out.getPanelPosition());
+            in.addConnection(a.getPanelPosition());
+            FactoryPanelConnection made = dial.targetedBy.get(out.getPanelPosition());
+            var types = net.liukrast.deployer.lib.logistics.board.connection.ProvidesConnection.getPossibleConnections((net.liukrast.deployer.lib.logistics.board.connection.ProvidesConnection) FactoryPanelBehaviour.at(level, made), (net.liukrast.deployer.lib.logistics.board.connection.ProvidesConnection) dial);
+            if(types.isEmpty() || types.iterator().next() != net.liukrast.deployer.lib.registry.DeployerPanelConnections.NUMBERS.get()) failed.add("type of early output " + types);
+            if(out.canBePointed(b) == null) failed.add("input allowed on the output side");
+            out.addConnection(b.getPanelPosition());
+            if(!out.targetedBy.isEmpty()) failed.add("input added on the output side");
+            if(in.canBePointed(b) == null) failed.add("second input allowed");
+            if(in.canPoint(second) == null) failed.add("output allowed from the input side");
+            second.addConnection(in.getPanelPosition());
+            if(!second.targetedBy.isEmpty()) failed.add("output added from the input side");
+            if(out.canPoint(second) != null) failed.add("second output refused");
+            second.addConnection(out.getPanelPosition());
+            if(second.targetedBy.size() != 1) failed.add("second output missing");
+            BlockPos lever = support.offset(1, -2, -4);
+            level.setBlock(lever, Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR), 3);
+            if(in.canConnectToBlock(lever) == null || out.canConnectToBlock(lever) == null) failed.add("lever allowed as second input");
+            out.addConnection(new FactoryPanelPosition(lever, FactoryPanelBlock.PanelSlot.TOP_LEFT));
+            if(!out.getTargetedByExtra().isEmpty()) failed.add("lever added as second input");
+            BlockPos link = dialPos.offset(1, 0, -2);
+            for(int i = 0; i < 2; i++) {
+                level.setBlock(link.east(i), AllBlocks.REDSTONE_LINK.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP), 3);
+                FactoryPanelPosition linkPos = new FactoryPanelPosition(link.east(i), FactoryPanelBlock.PanelSlot.TOP_LEFT);
+                if(in.canConnectToBlock(linkPos.pos()) == null) failed.add("output link allowed on the input side");
+                if(out.canConnectToBlock(linkPos.pos()) != null) failed.add("output link " + i + " refused");
+                out.addConnection(linkPos);
+            }
+            if(out.targetedByLinks.size() != 2) failed.add("output links=" + out.targetedByLinks.size());
+            ran[0] = true;
+        });
+        sanityChecks.add(() -> report.add("  corner sides:" + (ran[0] && failed.isEmpty() ? " OK" : " " + failed + " MISMATCH")));
     }
 
     private static void buildCornerDrops(ServerLevel level, String name, BlockPos support, boolean breakSupport) {

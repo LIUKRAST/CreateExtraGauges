@@ -111,7 +111,7 @@ public class DisplayGaugeRenderer {
         onPanel(EGPartialModels.NIXIE_TUBE, nixie)
                 .light(light)
                 .overlay(overlay)
-                .renderInto(ms, buffer.getBuffer(RenderType.translucent()));
+                .renderInto(ms, buffer.getBuffer(GaugeRenderTypes.GLASS));
     }
 
     private static void renderGlyph(NixiePanelBehaviour nixie, String glyph, PoseStack ms, MultiBufferSource buffer) {

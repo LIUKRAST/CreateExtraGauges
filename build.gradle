@@ -98,6 +98,8 @@ neoForge {
             programArgument '--nogui'
             systemProperty 'eg.bench', 'true'
             systemProperties.put('eg.bench.scenario', providers.gradleProperty('benchScenario').orElse('stock'))
+            systemProperties.put('eg.bench.warmup', providers.gradleProperty('benchWarmup').orElse('200'))
+            systemProperties.put('eg.bench.ticks', providers.gradleProperty('benchTicks').orElse('1200'))
             systemProperties.put('eg.bench.label', providers.gradleProperty('benchLabel').orElse('unlabeled'))
         }
 
