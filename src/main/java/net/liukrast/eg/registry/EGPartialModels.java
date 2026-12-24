@@ -30,6 +30,7 @@ public class EGPartialModels {
     public static final PartialModel LED_PANEL = block("led_gauge");
     public static final PartialModel LED_LIGHT = block("led_gauge_light");
     public static final PartialModel OVERFLOW_PANEL = block("overflow_gauge");
+    public static final PartialModel PULSE_PANEL = block("pulse_gauge");
 
     private static PartialModel block(String path) {
         return PartialModel.of(ExtraGauges.CONSTANTS.id("block/" + path));

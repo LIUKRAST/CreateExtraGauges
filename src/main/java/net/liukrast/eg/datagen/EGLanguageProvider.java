@@ -22,6 +22,7 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add(EGItems.LED_GAUGE.get(), "LED Gauge");
 
         addShiftSummary(EGBlocks.LINKED_LEVER.asItem(), "Works like a redstone link but includes a lever. Connects to gauges and sends an update instantly");
+        addShiftSummary(EGBlocks.LINKED_ANALOG_LEVER.asItem(), "Works like a redstone link but includes an analog lever. Click to raise the strength, Sneak and click to lower it. Connects to gauges and sends its strength as a number");
         addShiftSummary(EGBlocks.LINKED_BUTTON.asItem(), "Works like a redstone link but includes a button. Connects to gauges and sends an update instantly");
 
         addShiftSummary(EGBlocks.REDSTONE_PORT.asItem(), "Connects real-world redstone to gauges (only ON/OFF)")
@@ -166,6 +167,24 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
         add("extra_gauges.gui.overflow_panel.address_hint", "The address the excess is sent to");
         add("extra_gauges.overflow_panel.no_item", "Click with an item to set it");
         add("extra_gauges.overflow_panel.draining", "(sending the excess)");
+        add("extra_gauges.gui.pulse_panel.mode.pulse", "Pulse");
+        add("extra_gauges.gui.pulse_panel.mode.pulse.hint", "Sends a number of signals when it is powered");
+        add("extra_gauges.gui.pulse_panel.mode.clock", "Clock");
+        add("extra_gauges.gui.pulse_panel.mode.clock.hint", "Repeats while it is powered, or always when nothing is connected");
+        add("extra_gauges.gui.pulse_panel.mode.delay", "Delay");
+        add("extra_gauges.gui.pulse_panel.mode.delay.hint", "Repeats its input after some time");
+        add("extra_gauges.gui.pulse_panel.mode.latch", "Latch");
+        add("extra_gauges.gui.pulse_panel.mode.latch.hint", "Switches on or off each time it is powered");
+        add("extra_gauges.gui.pulse_panel.mode.button", "Button");
+        add("extra_gauges.gui.pulse_panel.mode.button.hint", "Click the gauge to send a signal. Sneak and click to open this menu");
+        add("extra_gauges.gui.pulse_panel.mode.lever", "Lever");
+        add("extra_gauges.gui.pulse_panel.mode.lever.hint", "Click the gauge to switch it. Sneak and click to open this menu");
+        add("extra_gauges.gui.pulse_panel.on", "On for");
+        add("extra_gauges.gui.pulse_panel.off", "Off for");
+        add("extra_gauges.gui.pulse_panel.delay", "Delay");
+        add("extra_gauges.gui.pulse_panel.repeats", "Times");
+        add("extra_gauges.gui.pulse_panel.ticks", "%s ticks (%s seconds)");
+        add("extra_gauges.pulse_panel.click_to_press", "Click to press, Sneak and click to configure");
         add("extra_gauges.gui.led_panel.mode", "Mode");
         add("extra_gauges.gui.led_panel.mode.on_off", "On / Off");
         add("extra_gauges.gui.led_panel.mode.states", "States");
@@ -367,6 +386,17 @@ public class EGLanguageProvider extends DeployerLanguageProviderImpl {
                 "When the stock goes above Start, the gauge starts sending the excess away...",
                 "...until it drops to Stop at",
                 "Redstone §cpauses§r the gauge"
+        );
+
+        createPonder(
+                "pulse_gauge", "Timing redstone with the Pulse Gauge",
+                "The Pulse Gauge decides when a redstone signal is sent, and for how long",
+                "In §9Pulse§r mode, one input sends as many signals as you want. Set how long they last in the menu",
+                "A §9Clock§r repeats while it is powered, or always when nothing is connected",
+                "§9Delay§r repeats its input after some time...",
+                "...and §9Latch§r switches on or off each time it is powered",
+                "As a §9Button§r or a §9Lever§r, you click the gauge itself",
+                "Sneak and click to open its menu"
         );
 
         createPonder(

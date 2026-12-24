@@ -40,5 +40,6 @@ public class EGBlockModelProvider extends BlockModelProvider {
                     .end();
         createPanel(this, EGItems.LED_GAUGE.get());
         createPanel(this, EGItems.OVERFLOW_GAUGE.get());
+        createPanel(this, EGItems.PULSE_GAUGE.get());
     }
 }

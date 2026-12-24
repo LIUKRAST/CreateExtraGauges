@@ -29,6 +29,7 @@ public class EGItemModelProvider extends ItemModelProvider {
         createPanel(this, EGItems.CORNER_GAUGE.get());
         createPanel(this, EGItems.LED_GAUGE.get());
         createPanel(this, EGItems.OVERFLOW_GAUGE.get());
+        createPanel(this, EGItems.PULSE_GAUGE.get());
         withExistingParent("integer_selector", ExtraGauges.CONSTANTS.id("block/integer_selector"));
     }
 }

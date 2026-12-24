@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-16T13:48:55.358494	Block Models: extra_gauges
+// 1.21.1	2026-12-24T17:00:28.486038262	Block Models: extra_gauges
 549c01203ab8a71f83b1b5a90569b25f1e885e66 assets/extra_gauges/models/block/comparator_gauge.json
 83ef94b6e5cdfc99462ebf04ebefee9ba8f3dd87 assets/extra_gauges/models/block/corner_gauge.json
 cbb99373ce406ef20d166c4e1b67c525a890e4f3 assets/extra_gauges/models/block/corner_gauge_180.json
@@ -14,4 +14,5 @@ bb53b71cc1e9f18e33c5dbcc9f4e7ad9e56be5d7 assets/extra_gauges/models/block/logic_
 291fbb393acfabb9addf408ec8cb227d9f5e314e assets/extra_gauges/models/block/nixie_gauge.json
 c550bc7c352646498fc9e19f22a4dc936967bf80 assets/extra_gauges/models/block/overflow_gauge.json
 35505eeab52647a511d51f82176354ea60374dd6 assets/extra_gauges/models/block/passive_gauge.json
+258f00a48802b46eade31861ed938fc6d091c15b assets/extra_gauges/models/block/pulse_gauge.json
 44194d0ddef033ada52f0230365ae321f1716c62 assets/extra_gauges/models/block/string_gauge.json

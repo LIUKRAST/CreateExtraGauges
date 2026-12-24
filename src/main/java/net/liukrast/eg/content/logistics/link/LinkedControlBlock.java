@@ -51,14 +51,14 @@ public abstract class LinkedControlBlock extends WrenchableDirectionalBlock impl
             }
         }
 
-        withBlockEntityDo(level, pos, be -> be.transmit(getPower(state)));
+        withBlockEntityDo(level, pos, be -> be.transmit(getPower(state, be)));
     }
 
     @Override
     public void onPlace(BlockState state, Level worldIn, BlockPos pos, BlockState oldState, boolean isMoving) {
         if (state.getBlock() == oldState.getBlock() || isMoving)
             return;
-        withBlockEntityDo(worldIn, pos, be -> be.transmit(getPower(state)));
+        withBlockEntityDo(worldIn, pos, be -> be.transmit(getPower(state, be)));
     }
 
     @Override
@@ -68,6 +68,10 @@ public abstract class LinkedControlBlock extends WrenchableDirectionalBlock impl
 
     protected int getPower(BlockState state) {
         return state.getValue(POWERED) ? 15 : 0;
+    }
+
+    protected int getPower(BlockState state, LinkedControlBlockEntity be) {
+        return getPower(state);
     }
 
     @Override

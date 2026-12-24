@@ -26,6 +26,7 @@ public class EGItems {
     public static final DeferredItem<PanelBlockItem> DIAL_GAUGE = REGISTER.register("dial_gauge", () -> new PanelBlockItem(EGPanels.DIAL::get, new Item.Properties()));
     public static final DeferredItem<PanelBlockItem> LED_GAUGE = REGISTER.register("led_gauge", () -> new PanelBlockItem(EGPanels.LED::get, new Item.Properties()));
     public static final DeferredItem<PanelBlockItem> OVERFLOW_GAUGE = REGISTER.register("overflow_gauge", () -> new LogisticallyLinkedPanelBlockItem(EGPanels.OVERFLOW::get, new Item.Properties()));
+    public static final DeferredItem<PanelBlockItem> PULSE_GAUGE = REGISTER.register("pulse_gauge", () -> new PanelBlockItem(EGPanels.PULSE::get, new Item.Properties()));
 
     @ApiStatus.Internal
     public static void register(IEventBus eventBus) {

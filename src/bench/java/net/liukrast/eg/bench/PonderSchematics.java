@@ -14,6 +14,8 @@ import net.liukrast.eg.content.logistics.board.led.LedPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.nixie.NixieAxis;
 import net.liukrast.eg.content.logistics.board.nixie.NixieGeometry;
 import net.liukrast.eg.content.logistics.board.nixie.NixiePanelBehaviour;
+import net.liukrast.eg.content.logistics.board.pulse.PulseMode;
+import net.liukrast.eg.content.logistics.board.pulse.PulsePanelBehaviour;
 import net.liukrast.eg.registry.EGItems;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -54,6 +56,7 @@ final class PonderSchematics {
                 new Job("dial_gauge", PonderSchematics::dial, l -> {}, l -> {}),
                 new Job("led_gauge", PonderSchematics::led, l -> {}, l -> {}),
                 new Job("overflow_gauge", PonderSchematics::overflow, l -> {}, l -> {}),
+                new Job("pulse_gauge", PonderSchematics::pulse, l -> {}, l -> {}),
                 new Job("nixie_gauge", PonderSchematics::nixie, PonderSchematics::nixieLone, l -> describeNixie(l, report)),
                 new Job("corner_gauge", PonderSchematics::corner, l -> {}, l -> describeCorners(l, report))
         );
@@ -178,6 +181,16 @@ final class PonderSchematics {
         set(level, 5, 1, 4, "minecraft:barrel[facing=up,open=false]");
         set(level, 5, 2, 4, "create:packager[facing=up,powered=false,linked=true]");
         set(level, 6, 2, 4, "create:stock_link[face=wall,facing=east,powered=false,waterlogged=false]");
+    }
+
+    private static void pulse(ServerLevel level) {
+        wall(level);
+        set(level, 2, 2, 7, "minecraft:lever[face=wall,facing=east,powered=false]");
+        onWall(level, 2, 2, 4, FactoryPanelBlock.PanelSlot.TOP_LEFT, item(EGItems.PULSE_GAUGE));
+        onWall(level, 2, 2, 2, FactoryPanelBlock.PanelSlot.TOP_LEFT, item(EGItems.LED_GAUGE));
+        var lever = (PulsePanelBehaviour) onWall(level, 2, 3, 4, FactoryPanelBlock.PanelSlot.TOP_LEFT, item(EGItems.PULSE_GAUGE));
+        lever.configure(PulseMode.LEVER, 20, 20, 1);
+        onWall(level, 2, 3, 2, FactoryPanelBlock.PanelSlot.TOP_LEFT, item(EGItems.LED_GAUGE));
     }
 
     private static void nixie(ServerLevel level) {
