@@ -8,6 +8,7 @@ Fixes
 - Corner Gauge: connections have the right color also when the output is connected before the input ([#139](https://github.com/LIUKRAST/CreateExtraGauges/issues/139))
 - Nixie Gauge: the text is no longer hidden by the glass with Iris installed ([#143](https://github.com/LIUKRAST/CreateExtraGauges/issues/143))
 - Rose Quartz Port: no longer updates its neighbours over and over when it receives more than 15
+- Redstone Ports and Rose Quartz Ports placed or turned with a Wrench next to a powered block send the signal right away, instead of waiting for it to change
 
 Other changes
 - Requires Deployer 1.4.0

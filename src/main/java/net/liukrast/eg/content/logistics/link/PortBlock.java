@@ -112,6 +112,16 @@ public abstract class PortBlock<T extends BlockEntity> extends FaceAttachedHoriz
         return false;
     }
 
+    /**
+     * The state cached by a port is out of date when {@link #onPlace} changes it while the block is being set
+     */
+    static BlockState currentState(BlockEntity port) {
+        BlockState cached = port.getBlockState();
+        if(port.getLevel() == null) return cached;
+        BlockState current = port.getLevel().getBlockState(port.getBlockPos());
+        return current.is(cached.getBlock()) ? current : cached;
+    }
+
     public abstract void updateSignalIn(BlockState state, Level level, BlockPos pos);
     public abstract void updateSignalOut(BlockState state, Level level, BlockPos pos);
 
