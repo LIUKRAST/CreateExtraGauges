@@ -35,5 +35,7 @@ public class EGBlockEntityTypes {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(DISPLAY_COLLECTOR.get(), LinkBulbRenderer::new);
         event.registerBlockEntityRenderer(LINKED_CONTROL.get(), SmartBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(REDSTONE_PORT.get(), SmartBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ROSE_QUARTZ_PORT.get(), SmartBlockEntityRenderer::new);
     }
 }

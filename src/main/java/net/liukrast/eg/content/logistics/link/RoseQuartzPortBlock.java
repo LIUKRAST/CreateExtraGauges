@@ -60,10 +60,10 @@ public class RoseQuartzPortBlock extends PortBlock<RoseQuartzPortBlockEntity> {
                 .map(support -> support.getAllValues(DeployerPanelConnections.NUMBERS.get()))
                 .orElse(null);
         if(result == null) return;
-        int total = result.stream().mapToInt(f -> (int)(float)f).sum();
+        int total = Mth.clamp(result.stream().mapToInt(f -> (int)(float)f).sum(), 0, 15);
         int previous = state.getValue(POWER);
         if(total != previous) {
-            level.setBlock(pos, state.setValue(POWER, Mth.clamp(total, 0, 15)), 3);
+            level.setBlock(pos, state.setValue(POWER, total), 3);
             for (Direction direction : Direction.values()) {
                 level.updateNeighborsAt(pos.relative(direction), this);
             }

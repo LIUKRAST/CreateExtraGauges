@@ -37,6 +37,11 @@ public class DisplayCollectorBlockEntity extends DisplayLinkBlockEntity {
             public void addConnections(PanelConnectionBuilder builder) {
                 builder.registerOutput(DeployerPanelConnections.STRING, () -> getComponent().getString());
             }
+
+            @Override
+            public boolean canConnectToLinks() {
+                return false;
+            }
         });
     }
 
