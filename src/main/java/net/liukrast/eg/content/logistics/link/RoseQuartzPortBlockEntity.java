@@ -23,12 +23,12 @@ public class RoseQuartzPortBlockEntity extends SmartBlockEntity {
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         assert level != null;
         behaviours.add(panelSupport = new AbstractPanelSupportBehaviour(this,
-                () -> getBlockState().getValue(RedstonePortBlock.OUTPUT),
-                () -> EGBlocks.ROSE_QUARTZ_PORT.get().updateSignalOut(getBlockState(), level, worldPosition)
+                () -> PortBlock.currentState(this).getValue(RedstonePortBlock.OUTPUT),
+                () -> EGBlocks.ROSE_QUARTZ_PORT.get().updateSignalOut(PortBlock.currentState(this), level, worldPosition)
         ) {
             @Override
             public void addConnections(PanelConnectionBuilder builder) {
-                builder.registerBoth(DeployerPanelConnections.NUMBERS.get(), () -> (float)getBlockState().getValue(RoseQuartzPortBlock.POWER));
+                builder.registerBoth(DeployerPanelConnections.NUMBERS.get(), () -> (float)PortBlock.currentState(blockEntity).getValue(RoseQuartzPortBlock.POWER));
             }
         });
     }

@@ -20,6 +20,7 @@ public class EGBlockEntityTypes {
     public static final RegistryObject<BlockEntityType<IntSelectorBlockEntity>> INT_SELECTOR = REGISTER.register("integer_selector", () -> BlockEntityType.Builder.of(IntSelectorBlockEntity::new, EGBlocks.INT_SELECTOR.get()).build(null));
     public static final RegistryObject<BlockEntityType<DisplayCollectorBlockEntity>> DISPLAY_COLLECTOR = REGISTER.register("display_collector", () -> BlockEntityType.Builder.of(DisplayCollectorBlockEntity::new, EGBlocks.DISPLAY_COLLECTOR.get()).build(null));
     public static final RegistryObject<BlockEntityType<LinkedControlBlockEntity>> LINKED_CONTROL = REGISTER.register("linked_control", () -> BlockEntityType.Builder.of(LinkedControlBlockEntity::new, EGBlocks.LINKED_LEVER.get(), EGBlocks.LINKED_BUTTON.get()).build(null));
+    public static final RegistryObject<BlockEntityType<LinkedAnalogLeverBlockEntity>> LINKED_ANALOG_LEVER = REGISTER.register("linked_analog_lever", () -> BlockEntityType.Builder.of(LinkedAnalogLeverBlockEntity::new, EGBlocks.LINKED_ANALOG_LEVER.get()).build(null));
     public static final RegistryObject<BlockEntityType<RedstonePortBlockEntity>> REDSTONE_PORT = REGISTER.register("redstone_port", () -> BlockEntityType.Builder.of(RedstonePortBlockEntity::new, EGBlocks.REDSTONE_PORT.get()).build(null));
     public static final RegistryObject<BlockEntityType<RoseQuartzPortBlockEntity>> ROSE_QUARTZ_PORT = REGISTER.register("rose_quartz_port", () -> BlockEntityType.Builder.of(RoseQuartzPortBlockEntity::new, EGBlocks.ROSE_QUARTZ_PORT.get()).build(null));
 
@@ -31,5 +32,8 @@ public class EGBlockEntityTypes {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(DISPLAY_COLLECTOR.get(), LinkBulbRenderer::new);
         event.registerBlockEntityRenderer(LINKED_CONTROL.get(), SmartBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(LINKED_ANALOG_LEVER.get(), LinkedAnalogLeverRenderer::new);
+        event.registerBlockEntityRenderer(REDSTONE_PORT.get(), SmartBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ROSE_QUARTZ_PORT.get(), SmartBlockEntityRenderer::new);
     }
 }

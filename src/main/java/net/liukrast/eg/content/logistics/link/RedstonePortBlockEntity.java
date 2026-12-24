@@ -23,9 +23,9 @@ public class RedstonePortBlockEntity extends SmartBlockEntity {
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         assert level != null;
         behaviours.add(panelSupport = new FactoryPanelSupportBehaviour(this,
-                () -> getBlockState().getValue(RedstonePortBlock.OUTPUT),
-                () -> getBlockState().getValue(BlockStateProperties.POWERED),
-                () -> EGBlocks.REDSTONE_PORT.get().updateSignalOut(getBlockState(), level, worldPosition)
+                () -> PortBlock.currentState(this).getValue(RedstonePortBlock.OUTPUT),
+                () -> PortBlock.currentState(this).getValue(BlockStateProperties.POWERED),
+                () -> EGBlocks.REDSTONE_PORT.get().updateSignalOut(PortBlock.currentState(this), level, worldPosition)
         ));
     }
 

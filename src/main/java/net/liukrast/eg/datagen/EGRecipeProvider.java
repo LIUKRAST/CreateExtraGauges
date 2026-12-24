@@ -34,6 +34,7 @@ public class EGRecipeProvider extends RecipeProvider {
         makeGauge(EGItems.CORNER_GAUGE.get(), AllItems.ANDESITE_ALLOY.asItem(), output);
         makeGauge(EGItems.LED_GAUGE.get(), Items.GLOWSTONE_DUST, output);
         makeGauge(EGItems.OVERFLOW_GAUGE.get(), AllBlocks.THRESHOLD_SWITCH.asItem(), output);
+        makeGauge(EGItems.PULSE_GAUGE.get(), Items.CLOCK, output);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, EGBlocks.INT_SELECTOR.get())
                 .requires(AllBlocks.ANALOG_LEVER.get())
@@ -49,6 +50,11 @@ public class EGRecipeProvider extends RecipeProvider {
                 .requires(Items.STONE_BUTTON)
                 .requires(AllBlocks.REDSTONE_LINK)
                 .unlockedBy("has_stone_button", has(Items.LEVER)).save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, EGBlocks.LINKED_ANALOG_LEVER.get())
+                .requires(AllBlocks.ANALOG_LEVER)
+                .requires(AllBlocks.REDSTONE_LINK)
+                .unlockedBy("has_analog_lever", has(AllBlocks.ANALOG_LEVER)).save(output);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, EGBlocks.DISPLAY_COLLECTOR.get())
                 .requires(AllBlocks.DISPLAY_LINK)

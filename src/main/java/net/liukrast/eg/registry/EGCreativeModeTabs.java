@@ -31,10 +31,12 @@ public class EGCreativeModeTabs {
                     out.accept(EGItems.CORNER_GAUGE.get());
                     out.accept(EGItems.LED_GAUGE.get());
                     out.accept(EGItems.OVERFLOW_GAUGE.get());
+                    out.accept(EGItems.PULSE_GAUGE.get());
                     out.accept(EGBlocks.INT_SELECTOR.get());
                     out.accept(EGBlocks.DISPLAY_COLLECTOR.get());
                     out.accept(EGBlocks.LINKED_LEVER.get());
                     out.accept(EGBlocks.LINKED_BUTTON.get());
+                    out.accept(EGBlocks.LINKED_ANALOG_LEVER.get());
                     out.accept(EGBlocks.REDSTONE_PORT.get());
                     out.accept(EGBlocks.ROSE_QUARTZ_PORT.get());
                 })

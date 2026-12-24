@@ -8,6 +8,7 @@ import net.liukrast.eg.ExtraGauges;
 import net.liukrast.eg.content.logistics.board.*;
 import net.liukrast.eg.content.logistics.board.comparator.ComparatorPanelBehaviour;
 import net.liukrast.eg.content.logistics.board.led.LedPanelBehaviour;
+import net.liukrast.eg.content.logistics.board.pulse.PulsePanelBehaviour;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.RegistryObject;
 import net.minecraftforge.registries.DeferredRegister;
@@ -30,6 +31,7 @@ public class EGPanels {
     public static final RegistryObject<PanelType<DialPanelBehaviour>> DIAL = REGISTER.register("dial", () -> new PanelType<>(DialPanelBehaviour::new, DialPanelBehaviour.class));
     public static final RegistryObject<PanelType<LedPanelBehaviour>> LED = REGISTER.register("led", () -> new PanelType<>(LedPanelBehaviour::new, LedPanelBehaviour.class));
     public static final RegistryObject<PanelType<OverflowPanelBehaviour>> OVERFLOW = REGISTER.register("overflow", () -> new PanelType<>(OverflowPanelBehaviour::new, OverflowPanelBehaviour.class));
+    public static final RegistryObject<PanelType<PulsePanelBehaviour>> PULSE = REGISTER.register("pulse", () -> new PanelType<>(PulsePanelBehaviour::new, PulsePanelBehaviour.class));
 
     @ApiStatus.Internal
     public static void register(IEventBus eventBus) {

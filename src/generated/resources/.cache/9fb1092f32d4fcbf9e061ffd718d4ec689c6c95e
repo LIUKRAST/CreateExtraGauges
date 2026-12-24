@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-16T20:36:16.366978	Recipes
+// 1.20.1	2026-12-24T18:35:12.906190674	Recipes
 48e280b0f8a7c8d76415fcdf531b38190eec6441 data/extra_gauges/advancements/recipes/redstone/comparator_gauge.json
 35a0c3eb50aac845dc3e1bf581004a0efda338bd data/extra_gauges/advancements/recipes/redstone/corner_gauge.json
 95cb4bd48843d86ce0f89ab8e4d096406a4544ed data/extra_gauges/advancements/recipes/redstone/counter_gauge.json
@@ -11,6 +11,7 @@ e76013af56f12f51fea37a1dd83c272fc64c56e9 data/extra_gauges/advancements/recipes/
 37da5d22c96904969fb9dcc8866efe43223525e4 data/extra_gauges/advancements/recipes/redstone/integer_gauge.json
 7d2d0a9e48f6f22ea51a05b9d44aa467db6bd3f0 data/extra_gauges/advancements/recipes/redstone/integer_selector.json
 cbb1df00d3afe23adf61480c74bfe6cb99c0dd2e data/extra_gauges/advancements/recipes/redstone/led_gauge.json
+17837673adec15f029685a790688b80e46ffd47d data/extra_gauges/advancements/recipes/redstone/linked_analog_lever.json
 045f56a18dc80a6de8563f27307f413a5f76cea0 data/extra_gauges/advancements/recipes/redstone/linked_button.json
 6fa861d921dbd4b0ca8459d3bbe5218b72b3f585 data/extra_gauges/advancements/recipes/redstone/linked_lever.json
 6c462129a73192d0b4d0c0eab98077d2a6f464c7 data/extra_gauges/advancements/recipes/redstone/logic_gauge.json
@@ -18,6 +19,7 @@ cbb1df00d3afe23adf61480c74bfe6cb99c0dd2e data/extra_gauges/advancements/recipes/
 b8e9d119980cef49b6d7bf330ad3dc2d5b8e3569 data/extra_gauges/advancements/recipes/redstone/overflow_gauge.json
 9d6b36ad1e7142c62dca3d2a563b9030268fe167 data/extra_gauges/advancements/recipes/redstone/passive_gauge.json
 be934cccba68012a813bec57149bde9aeab8ac76 data/extra_gauges/advancements/recipes/redstone/passive_gauge_clear.json
+9cf4ce209be95ac83cc20c65ca77342e336ab26d data/extra_gauges/advancements/recipes/redstone/pulse_gauge.json
 63d6e31e43229933b3adb5cf18753d65a44653e5 data/extra_gauges/advancements/recipes/redstone/redstone_port.json
 fadf2cf345415f63576e3c8b9764600e1a6532e5 data/extra_gauges/advancements/recipes/redstone/rose_quartz_port.json
 61427512c7e231ce2a6cc6381f5f57131886f38b data/extra_gauges/advancements/recipes/redstone/string_gauge.json
@@ -33,6 +35,7 @@ d117056ab87be82f22d6d65487fb064dd332e28b data/extra_gauges/recipes/display_link.
 ac3a270557a402f8269d1176df19457df78c4713 data/extra_gauges/recipes/integer_gauge.json
 9c88eaa047fc2213df1df00e789f1b2856aa8012 data/extra_gauges/recipes/integer_selector.json
 e60c89ebb57ba2d62da480c58d4d0d3d68ba1f3d data/extra_gauges/recipes/led_gauge.json
+6c9741ba8e83f1e056ba7a4f8c3c6719135ff089 data/extra_gauges/recipes/linked_analog_lever.json
 a8d3f2d7b49c75be789ab88652aecd580a506d97 data/extra_gauges/recipes/linked_button.json
 2262a70fa5009738ab5dd0fe166f038ec570a336 data/extra_gauges/recipes/linked_lever.json
 4f75cae0aee835d3a80895352719765be13ad3e9 data/extra_gauges/recipes/logic_gauge.json
@@ -40,6 +43,7 @@ a8d3f2d7b49c75be789ab88652aecd580a506d97 data/extra_gauges/recipes/linked_button
 e5dae22179dbf9c63057ac1e2fe3180585d9b135 data/extra_gauges/recipes/overflow_gauge.json
 a092c96b019c7a2a25e61fb977b799ecd8ec0989 data/extra_gauges/recipes/passive_gauge.json
 ad43530d4e4b97b9bdda905e9f63c068948106b6 data/extra_gauges/recipes/passive_gauge_clear.json
+f6621366816141f1ddb72e4b01e4fc72f0e6e194 data/extra_gauges/recipes/pulse_gauge.json
 8a8ccea50192083344239ee5df31bf1cef6ce244 data/extra_gauges/recipes/redstone_port.json
 db305268d75c97917294ec274e47cf3012654c78 data/extra_gauges/recipes/rose_quartz_port.json
 e2961021abdacbfcf8b0a487737d26b9cb2c68b2 data/extra_gauges/recipes/string_gauge.json

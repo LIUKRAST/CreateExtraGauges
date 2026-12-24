@@ -9,6 +9,7 @@ import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelSupportBehaviour;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
 import net.liukrast.deployer.lib.logistics.board.PanelBlockItem;
@@ -130,20 +131,51 @@ public class CornerPanelBehaviour extends AbstractPanelBehaviour implements Pane
 
     private boolean hasInputOtherThan(FactoryPanelPosition from) {
         if(targetedBy.keySet().stream().anyMatch(pos -> !pos.equals(from))) return true;
-        if(targetedByLinks.keySet().stream().anyMatch(pos -> !pos.equals(from.pos()))) return true;
+        if(targetedByLinks.keySet().stream().anyMatch(pos -> !pos.equals(from.pos()) && !isOutputLink(pos))) return true;
         return getTargetedByExtra().keySet().stream().anyMatch(pos -> !pos.equals(from.pos()));
+    }
+
+    private boolean isOutputLink(BlockPos pos) {
+        FactoryPanelSupportBehaviour link = linkAt(getWorld(), new FactoryPanelPosition(pos, slot));
+        return link != null && !link.isOutput();
+    }
+
+    private boolean hasInput() {
+        return !targetedBy.isEmpty() || !getTargetedByExtra().isEmpty() || targetedByLinks.keySet().stream().anyMatch(pos -> !isOutputLink(pos));
+    }
+
+    private boolean hasOutput() {
+        return !targeting.isEmpty() || targetedByLinks.keySet().stream().anyMatch(this::isOutputLink);
+    }
+
+    @Nullable
+    private String canReceive(FactoryPanelPosition from) {
+        CornerPanelBehaviour other = pairBehaviour();
+        if(hasInputOtherThan(from) || other != null && other.hasInput()) return "factory_panel.cannot_add_more_inputs";
+        return hasOutput() ? "corner_panel.already_output" : null;
+    }
+
+    @Nullable
+    private String canSend() {
+        return hasInput() ? "corner_panel.already_input" : null;
     }
 
     @Override
     public @Nullable String canBePointed(FactoryPanelBehaviour from) {
-        if(hasInputOtherThan(from.getPanelPosition())) return "factory_panel.cannot_add_more_inputs";
-        return super.canBePointed(from);
+        if(from.getPanelPosition().equals(pair)) return "factory_panel.already_connected";
+        String error = canReceive(from.getPanelPosition());
+        return error != null ? error : super.canBePointed(from);
     }
 
     @Override
-    public void addConnection(FactoryPanelPosition fromPos) {
-        if(hasInputOtherThan(fromPos)) return;
-        super.addConnection(fromPos);
+    public @Nullable String canPoint(FactoryPanelBehaviour to) {
+        String error = canSend();
+        return error != null ? error : super.canPoint(to);
+    }
+
+    @Override
+    public @Nullable String canConnectToBlock(BlockPos pos) {
+        return isOutputLink(pos) ? canSend() : canReceive(new FactoryPanelPosition(pos, slot));
     }
 
     @Override

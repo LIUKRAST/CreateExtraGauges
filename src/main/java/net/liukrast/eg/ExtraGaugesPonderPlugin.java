@@ -52,6 +52,8 @@ public class ExtraGaugesPonderPlugin implements PonderPlugin {
                 .addPonder(new LedGaugePonder());
         HELPER.forComponents(EGItems.OVERFLOW_GAUGE.get())
                 .addPonder(new OverflowGaugePonder());
+        HELPER.forComponents(EGItems.PULSE_GAUGE.get())
+                .addPonder(new PulseGaugePonder());
         HELPER.forComponents(EGItems.NIXIE_GAUGE.get())
                 .addPonder(new NixieGaugePonder());
         HELPER.forComponents(EGItems.CORNER_GAUGE.get())
@@ -84,6 +86,7 @@ public class ExtraGaugesPonderPlugin implements PonderPlugin {
                 .add(EGItems.DIAL_GAUGE.get())
                 .add(EGItems.LED_GAUGE.get())
                 .add(EGItems.OVERFLOW_GAUGE.get())
+                .add(EGItems.PULSE_GAUGE.get())
                 .add(EGItems.NIXIE_GAUGE.get())
                 .add(EGItems.CORNER_GAUGE.get())
                 .add(EGBlocks.DISPLAY_COLLECTOR.get().asItem());

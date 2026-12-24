@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import net.liukrast.eg.registry.EGBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -20,18 +21,26 @@ public class LinkedControlBlockEntity extends SmartBlockEntity {
     public FactoryPanelSupportBehaviour panelSupport;
 
     public LinkedControlBlockEntity(BlockPos pos, BlockState state) {
-        super(EGBlockEntityTypes.LINKED_CONTROL.get(), pos, state);
+        this(EGBlockEntityTypes.LINKED_CONTROL.get(), pos, state);
+    }
+
+    protected LinkedControlBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        behaviours.add(panelSupport = new FactoryPanelSupportBehaviour(
+        behaviours.add(panelSupport = createPanelSupport());
+        behaviours.add(link = createLink());
+    }
+
+    protected FactoryPanelSupportBehaviour createPanelSupport() {
+        return new FactoryPanelSupportBehaviour(
                 this,
                 () -> true,
                 () -> transmittedSignal > 0,
                 () -> {}
-        ));
-        behaviours.add(link = createLink());
+        );
     }
 
     protected LinkBehaviour createLink() {
