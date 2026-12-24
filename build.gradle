@@ -26,6 +26,7 @@ repositories {
     maven { url = "https://cursemaven.com"}
     maven { url = "https://maven.liukrast.net"} //Deployer
     maven { url = "https://api.modrinth.com/maven" }
+    maven { url = "https://maven.ryanhcode.dev/releases" }
     flatDir {
         dirs 'libs'
     }
@@ -179,6 +180,22 @@ dependencies {
     // Compat (Create: FluidLogistics crashes next to Create Factory Logistics, so it is left out of -PwithFL runs)
     if (project.findProperty("withFL") != "true") {
         localRuntime "maven.modrinth:createfluidlogistic:1.3.3-mc1.21.1"
+    }
+}
+
+if (!gradle.startParameter.taskNames.any { it =~ /(?i)server|benchmark|runData/ }) {
+    configurations { aeronauticsRuntime }
+    configurations.runtimeClasspath.extendsFrom configurations.aeronauticsRuntime
+    configurations.runtimeClasspath.resolutionStrategy.force("com.simibubi.create:create-${minecraft_version}:6.0.10-280")
+    dependencies {
+        aeronauticsRuntime("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:2.0.6") {
+            exclude group: 'com.simibubi.create'
+            exclude group: 'net.createmod.ponder'
+            exclude group: 'dev.engine-room.flywheel'
+            exclude group: 'com.tterrag.registrate'
+        }
+        aeronauticsRuntime("dev.simulated_team.simulated:simulated-neoforge-${minecraft_version}:1.3.2") { transitive = false }
+        aeronauticsRuntime("dev.eriksonn.aeronautics:aeronautics-neoforge-${minecraft_version}:1.3.2") { transitive = false }
     }
 }
 
